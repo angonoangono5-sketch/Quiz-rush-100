@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090d20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quiz Rush 100">
+<meta name="format-detection" content="telephone=no">
+<title>QUIZ RUSH 100 — Édition Arcade</title>
+<style>
+:root{
+  --bg:#070a18;
+  --panel:#111936;
+  --line:#31426d;
+  --cyan:#59f1df;
+  --purple:#9b76ff;
+  --pink:#ff6ca8;
+  --gold:#ffe066;
+  --green:#43e6a3;
+  --text:#f4f6ff;
+  --muted:#a5b2d9;
+  --accent:#9b76ff;
+  --accent-glow:#8067ff55;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -12%,#283473 0%,#101635 36%,#070a18 78%);
+  min-height:100vh;
+  min-height:100dvh;
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  overflow-x:hidden;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-text-size-adjust:100%;
+  transition:background .8s ease;
+}
+button,.answer,.pill-btn,.btn{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-20%;
+  background:
+    radial-gradient(circle at 20% 20%,rgba(89,241,223,.09),transparent 38%),
+    radial-gradient(circle at 82% 18%,rgba(155,118,255,.11),transparent 42%),
+    radial-gradient(circle at 50% 90%,rgba(255,108,168,.07),transparent 40%);
+  animation:aurora 16s ease-in-out infinite alternate;
+  pointer-events:none;
+  z-index:0;
+}
+@keyframes aurora{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  100%{transform:translate3d(-2%,2%,0) scale(1.06)}
+}
+.wrap{width:min(920px,100%);margin:auto;position:relative;z-index:1}
+.wrap.shake{animation:screenShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes screenShake{
+  10%,90%{transform:translate3d(-2px,0,0)}
+  20%,80%{transform:translate3d(4px,0,0)}
+  30%,50%,70%{transform:translate3d(-6px,0,0)}
+  40%,60%{transform:translate3d(6px,0,0)}
+}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+.brand{font-size:11px;letter-spacing:3px;color:#b4c4fa;font-weight:900;text-transform:uppercase}
+.logo{font-size:clamp(28px,5.8vw,46px);font-weight:1000;line-height:1;letter-spacing:-2px;text-shadow:0 0 26px var(--accent-glow);transition:text-shadow .5s ease}
+.logo span{color:var(--accent);transition:color .5s ease}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill-btn{
+  background:#172145;
+  border:1px solid #45588f;
+  border-radius:12px;
+  padding:9px 12px;
+  font-weight:900;
+  font-size:12px;
+  color:var(--text);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:transform .16s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.pill-btn:hover{transform:translateY(-1px);border-color:var(--cyan);background:#202d59;box-shadow:0 0 16px rgba(89,241,223,.2)}
+.pill-btn:active{transform:translateY(0) scale(.97)}
+.pill-btn.muted{opacity:.7;border-color:#4b5575}
+.player{
+  background:linear-gradient(135deg,#1a2448,#141d3c);
+  border:1px solid #495b91;
+  border-radius:12px;
+  padding:9px 13px;
+  font-weight:900;
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.arena{
+  height:220px;
+  border:1px solid #40518a;
+  border-radius:18px;
+  overflow:hidden;
+  position:relative;
+  background:#0a0f2c;
+  box-shadow:0 15px 45px #0008,inset 0 0 40px rgba(114,96,255,.15);
+  transition:border-color .35s ease,box-shadow .35s ease;
+}
+.arena.pulse-good{border-color:var(--green);box-shadow:0 0 36px rgba(67,230,163,.4),0 15px 45px #0008}
+.arena.pulse-bad{border-color:var(--pink);box-shadow:0 0 36px rgba(255,108,168,.42),0 15px 45px #0008}
+.arena canvas{display:block;width:100%;height:100%}
+.arena-label{
+  position:absolute;top:12px;left:14px;
+  font-size:10px;letter-spacing:2px;color:#c9d4ff;font-weight:900;
+  text-shadow:0 2px 8px #000a;
+  display:flex;align-items:center;gap:8px;
+}
+.arena-badge{
+  background:rgba(16,24,56,.78);
+  border:1px solid rgba(130,148,255,.45);
+  padding:4px 9px;border-radius:999px;font-size:9px;letter-spacing:1.4px;
+  color:var(--cyan);backdrop-filter:blur(4px);
+}
+.arena-bottom{
+  position:absolute;bottom:10px;width:100%;text-align:center;
+  font-size:10px;letter-spacing:2px;color:#d6ccff;font-weight:900;
+  text-shadow:0 2px 8px #000c;pointer-events:none;
+}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:13px 0}
+.stat{
+  background:linear-gradient(160deg,#151f3e,#0f162e);
+  border:1px solid #2e3b67;
+  border-radius:13px;
+  padding:11px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .25s ease,transform .2s ease,box-shadow .25s ease;
+}
+.stat small{font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:900;display:block}
+.stat strong{font-size:20px;display:block;margin-top:4px;font-variant-numeric:tabular-nums;transition:transform .2s ease,color .25s ease}
+.stat.pop{animation:statPop .45s cubic-bezier(.18,.89,.32,1.28);border-color:var(--cyan);box-shadow:0 0 22px rgba(89,241,223,.25)}
+.stat.combo-hot{border-color:var(--gold);box-shadow:0 0 22px rgba(255,224,102,.28)}
+.stat.combo-hot strong{color:var(--gold)}
+.stat.life-lost{animation:lifeHurt .5s ease;border-color:var(--pink);box-shadow:0 0 22px rgba(255,108,168,.35)}
+@keyframes statPop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes lifeHurt{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}65%{transform:translateX(5px)}}
+.progress-meta{display:flex;justify-content:space-between;font-size:11px;color:#c6d1f5;font-weight:900;margin:7px 2px;gap:8px;flex-wrap:wrap}
+.track{height:9px;background:#20294a;border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 4px #0008}
+.arena::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0px,rgba(255,255,255,.028) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;
+  opacity:.55;
+}
+.btn.whatsapp{
+  background:linear-gradient(100deg,#1ea85a,#168a49);
+  box-shadow:0 6px 20px rgba(30,168,90,.35);
+}
+.btn.whatsapp:hover:not(:disabled){box-shadow:0 10px 26px rgba(30,168,90,.48)}
+.music-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+  display:inline-block;
+  animation:dotPulse 1.1s ease-in-out infinite alternate;
+}
+.pill-btn.muted .music-dot{background:#6f7b9e;box-shadow:none;animation:none}
+@keyframes dotPulse{from{transform:scale(.85);opacity:.6}to{transform:scale(1.2);opacity:1}}
+.track div{
+  height:100%;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));
+  width:0;
+  transition:width .55s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 0 14px rgba(155,118,255,.55);
+  border-radius:99px;
+  position:relative;
+  overflow:hidden;
+}
+.track div::after{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.35) 50%,transparent 100%);
+  animation:barShimmer 2.4s linear infinite;
+}
+@keyframes barShimmer{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+.levelmap{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:9px}
+.stage{
+  height:25px;border:1px solid #34436d;background:#151e3a;border-radius:7px;
+  display:grid;place-items:center;color:#7786b5;font-size:9px;font-weight:1000;
+  position:relative;overflow:hidden;transition:all .35s ease;
+}
+.stage.current{border-color:#b69cff;background:#302654;color:#fff;box-shadow:0 0 14px #9877ff66;transform:scale(1.04)}
+.stage.done{background:linear-gradient(110deg,#0e6554,#176b72);border-color:#43e6bc;color:#eafff8}
+.stage.done::after{content:"✓";position:absolute;right:3px;top:0;font-size:9px;color:#cffff0}
+.question{
+  margin-top:15px;padding:19px;
+  border:1px solid #3a4c7e;
+  border-radius:18px;
+  background:linear-gradient(145deg,#182349,#10172e);
+  min-height:158px;
+  box-shadow:0 12px 35px #0005;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .3s ease,box-shadow .3s ease;
+}
+.question.enter{animation:cardIn .38s cubic-bezier(.2,.85,.25,1) both}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.question.flash-good{border-color:var(--green);box-shadow:0 0 30px rgba(67,230,163,.24),0 12px 35px #0005}
+.question.flash-bad{border-color:var(--pink);box-shadow:0 0 30px rgba(255,108,168,.26),0 12px 35px #0005}
+.qtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.category{
+  color:var(--cyan);font-size:10px;letter-spacing:2px;font-weight:1000;
+  background:rgba(89,241,223,.1);border:1px solid rgba(89,241,223,.3);
+  padding:4px 10px;border-radius:999px;
+}
+.qnum{color:#c3a9ff;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.qbody{display:flex;align-items:center;gap:15px}
+.illustration{
+  width:72px;height:72px;flex:none;border-radius:18px;
+  display:grid;place-items:center;font-size:42px;
+  background:radial-gradient(circle at 38% 28%,#5c54ba,#282754 68%,#151b3a);
+  border:1px solid #7570bf;
+  box-shadow:0 0 26px #7b68ed3d;
+  transition:transform .35s cubic-bezier(.18,.89,.32,1.28);
+}
+.question.enter .illustration{animation:emojiPop .48s cubic-bezier(.18,.89,.32,1.28)}
+@keyframes emojiPop{0%{transform:scale(.6) rotate(-10deg)}100%{transform:scale(1) rotate(0)}}
+.qtext{font-size:clamp(18px,2.9vw,24px);font-weight:900;line-height:1.28}
+.timerrow{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aab8df;margin-top:14px;gap:12px}
+.timer{height:6px;background:#263052;border-radius:99px;overflow:hidden;flex:1;position:relative}
+.timer div{
+  width:100%;height:100%;
+  background:linear-gradient(90deg,var(--cyan),#79f5c8);
+  border-radius:99px;
+  box-shadow:0 0 10px rgba(89,241,223,.55);
+  transition:background .3s ease;
+}
+.timer.urgent div{
+  background:linear-gradient(90deg,#ff4d8d,#ff9068);
+  box-shadow:0 0 14px rgba(255,77,141,.85);
+  animation:urgentPulse .5s ease-in-out infinite alternate;
+}
+@keyframes urgentPulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+#timerText{font-variant-numeric:tabular-nums;font-weight:800;min-width:102px;text-align:right}
+#timerText.urgent{color:#ff84b2}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.answer{
+  min-height:66px;text-align:left;display:flex;align-items:center;gap:12px;
+  color:white;background:linear-gradient(155deg,#172144,#121a35);
+  border:1px solid #40517f;border-radius:14px;padding:12px 14px;
+  font-size:14px;font-weight:800;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:transform .16s cubic-bezier(.2,.85,.25,1),border-color .18s ease,background .2s ease,box-shadow .2s ease,opacity .22s ease;
+}
+.answer.stagger{animation:ansIn .32s cubic-bezier(.2,.85,.25,1) both}
+@keyframes ansIn{
+  from{opacity:0;transform:translateY(10px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.answer:hover:not(:disabled){
+  transform:translateY(-2px);
+  border-color:#a891ff;
+  background:linear-gradient(155deg,#252e5c,#1b234a);
+  box-shadow:0 8px 24px rgba(130,104,255,.22);
+}
+.answer:active:not(:disabled){transform:translateY(0) scale(.985)}
+.answer:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.key{
+  width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;
+  background:#2d396d;color:#e4dcff;font-weight:1000;font-size:13px;
+  transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.answer:hover:not(:disabled) .key{background:var(--purple);color:#fff;transform:scale(1.06)}
+.answer:disabled{cursor:default;opacity:.62}
+.answer.correct{
+  background:linear-gradient(135deg,#0f4f3c,#103f31);
+  border-color:var(--green);opacity:1;
+  box-shadow:0 0 24px rgba(67,230,163,.35);
+  animation:correctPop .38s cubic-bezier(.18,.89,.32,1.28);
+}
+.answer.correct .key{background:#24b87e;color:#062319}
+.answer.wrong{
+  background:linear-gradient(135deg,#5a1c3f,#3e142d);
+  border-color:#ff6b9a;opacity:1;
+  box-shadow:0 0 22px rgba(255,107,154,.32);
+  animation:wrongJiggle .35s ease;
+}
+.answer.wrong .key{background:#e0487a;color:#fff}
+@keyframes correctPop{0%{transform:scale(1)}45%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes wrongJiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+.ripple{
+  position:absolute;border-radius:50%;transform:scale(0);
+  background:rgba(255,255,255,.28);animation:rippleAnim .55s ease-out forwards;
+  pointer-events:none;
+}
+@keyframes rippleAnim{to{transform:scale(3.4);opacity:0}}
+.feedback{
+  margin-top:12px;padding:13px 15px;border-radius:13px;
+  background:linear-gradient(135deg,#103932,#0e2d28);
+  border:1px solid #3c9a7e;font-size:13px;line-height:1.5;
+  animation:feedbackIn .32s cubic-bezier(.2,.85,.25,1) both;
+}
+.feedback.bad{background:linear-gradient(135deg,#3e1b37,#2f152a);border-color:#c76097}
+@keyframes feedbackIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important}
+.actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.btn{
+  border:0;border-radius:13px;padding:14px 18px;font-weight:1000;letter-spacing:.6px;
+  color:white;background:linear-gradient(100deg,#7455ec,#a442d9);
+  box-shadow:0 7px 22px #7252cf55;cursor:pointer;
+  transition:transform .16s ease,filter .2s ease,box-shadow .2s ease;
+  position:relative;overflow:hidden;
+}
+.btn:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-1px);box-shadow:0 10px 26px #8261ee6e}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.secondary{background:#1c2748;border:1px solid #4a5b8c;box-shadow:none}
+.btn.danger{background:linear-gradient(100deg,#c93b6b,#e65a7e);box-shadow:0 6px 18px rgba(229,76,120,.35)}
+.actions .btn{flex:1;min-width:140px}
+.foot{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:14px;font-size:10px;color:#9eacd3;
+}
+.overlay{
+  position:fixed;inset:0;z-index:10;background:#050819e6;
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  backdrop-filter:blur(9px);
+  animation:fadeIn .26s ease both;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:min(460px,100%);text-align:center;padding:26px;
+  border:1px solid #5261a0;
+  background:linear-gradient(150deg,#1c2654,#0f152c);
+  border-radius:24px;box-shadow:0 24px 80px #000b;
+  animation:modalPop .35s cubic-bezier(.18,.89,.32,1.2) both;
+}
+@keyframes modalPop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modalart{font-size:62px;filter:drop-shadow(0 0 22px #a184ff);animation:floatIcon 2.8s ease-in-out infinite}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.modal h1{font-size:31px;line-height:1.08;margin:8px 0 12px;font-weight:1000}
+.modal p{color:#b8c5e9;line-height:1.6;font-size:14px;margin:8px 0}
+.modal .btn{width:100%;margin-top:12px}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions .btn{margin-top:0;flex:1}
+.tips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:11px;font-weight:900;color:#e0e3ff;margin:14px 0}
+.tip-chip{background:#222c58;border:1px solid #4e5e9c;padding:6px 11px;border-radius:999px}
+.level-stars{font-size:25px;letter-spacing:5px;margin:6px 0 10px;filter:drop-shadow(0 0 10px #ffcf69)}
+.float-layer{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.float-pop{
+  position:absolute;font-weight:1000;font-size:20px;
+  text-shadow:0 4px 16px #000c;
+  animation:floatUp 1.05s cubic-bezier(.2,.85,.25,1) forwards;
+  white-space:nowrap;transform:translate(-50%,-50%);
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translate(-50%,-20%) scale(.7)}
+  18%{opacity:1;transform:translate(-50%,-55%) scale(1.12)}
+  100%{opacity:0;transform:translate(-50%,-165%) scale(.96)}
+}
+.toast{
+  position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:28;
+  background:linear-gradient(120deg,#252250,#1c2a54);
+  border:1px solid #9b82ff;border-radius:50px;
+  padding:10px 18px;font-weight:1000;font-size:12px;
+  box-shadow:0 10px 35px #000a;
+  animation:toastPop 1.9s cubic-bezier(.2,.85,.25,1) forwards;
+  pointer-events:none;white-space:nowrap;
+}
+@keyframes toastPop{
+  0%{opacity:0;transform:translate(-50%,-16px) scale(.9)}
+  14%,78%{opacity:1;transform:translate(-50%,0) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-14px) scale(.95)}
+}
+.confetti-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;display:none}
+.pool-info{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:8px;padding:6px 12px;border-radius:999px;
+  background:rgba(89,241,223,.09);border:1px solid rgba(89,241,223,.28);
+  color:#aefcf2;font-size:11px;font-weight:800;
+}
+@media(max-width:620px){
+  body{padding:11px}
+  .arena{height:172px}
+  .hud{grid-template-columns:repeat(2,1fr)}
+  .answers{grid-template-columns:1fr;gap:8px}
+  .answer{font-size:13px;padding:10px 12px;min-height:58px}
+  .question{padding:14px}
+  .illustration{width:58px;height:58px;font-size:34px}
+  .qbody{gap:10px}
+  .stat{padding:8px}
+  .pill-btn,.player{font-size:11px;padding:7px 10px}
+  .actions .btn{min-width:120px;padding:12px 14px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="wrap">
+  <div class="top">
+    <div>
+      <div class="brand">PIXEL ARENA · ARCADE EDITION</div>
+      <div class="logo">QUIZ <span>RUSH</span> 100</div>
+    </div>
+    <div class="top-right">
+      <button id="musicToggle" class="pill-btn" type="button" title="Activer ou couper la musique (touche N)"><span class="music-dot"></span><span>MUSIQUE</span></button>
+      <button id="soundToggle" class="pill-btn" type="button" title="Activer ou couper les effets sonores (touche M)">🔊 SON</button>
+      <div class="player">🎮 PLAYER 01</div>
+    </div>
+  </div>
+
+  <section class="arena" id="arena">
+    <canvas id="scene"></canvas>
+    <div class="arena-label">
+      <span id="sectorLabel">SECTEUR 01 · NEON ARENA</span>
+      <span class="arena-badge" id="freshBadge">200 QUESTIONS</span>
+    </div>
+    <div class="arena-bottom" id="arenaBottom">CHOISIS LE BON PORTAIL · ENCHAÎNE LES COMBOS · MONTE DE NIVEAU</div>
+  </section>
+
+  <section class="hud">
+    <div class="stat" id="statScore"><small>SCORE</small><strong id="score">00000</strong></div>
+    <div class="stat" id="statLives"><small>VIES</small><strong id="lives">❤️❤️❤️❤️❤️</strong></div>
+    <div class="stat" id="statCombo"><small>COMBO</small><strong id="combo">×0</strong></div>
+    <div class="stat" id="statRecord"><small>RECORD</small><strong id="record">00000</strong></div>
+  </section>
+
+  <div class="progress-meta">
+    <span id="progressText">QUESTION 0 / 100</span>
+    <span id="levelText">NIVEAU 1 / 10</span>
+  </div>
+  <div class="track"><div id="progress"></div></div>
+
+  <div class="levelmap" id="levelStages" aria-label="Progression des 10 niveaux">
+    <div class="stage" data-stage="1"><span>N1</span></div>
+    <div class="stage" data-stage="2"><span>N2</span></div>
+    <div class="stage" data-stage="3"><span>N3</span></div>
+    <div class="stage" data-stage="4"><span>N4</span></div>
+    <div class="stage" data-stage="5"><span>N5</span></div>
+    <div class="stage" data-stage="6"><span>N6</span></div>
+    <div class="stage" data-stage="7"><span>N7</span></div>
+    <div class="stage" data-stage="8"><span>N8</span></div>
+    <div class="stage" data-stage="9"><span>N9</span></div>
+    <div class="stage" data-stage="10"><span>N10</span></div>
+  </div>
+
+  <section class="question" id="questionCard">
+    <div class="qtop">
+      <span class="category" id="category">EN ATTENTE</span>
+      <span class="qnum" id="qnum">00 / 100</span>
+    </div>
+    <div class="qbody">
+      <div class="illustration" id="emoji">❔</div>
+      <div class="qtext" id="question">L’arène attend ton arrivée…</div>
+    </div>
+    <div class="timerrow">
+      <div class="timer" id="timerWrap"><div id="timerBar"></div></div>
+      <span id="timerText">⏱ 18 secondes</span>
+    </div>
+  </section>
+
+  <div class="answers" id="answers">
+    <button class="answer" disabled><span class="key">A</span>Portail en attente</button>
+    <button class="answer" disabled><span class="key">B</span>Portail en attente</button>
+    <button class="answer" disabled><span class="key">C</span>Portail en attente</button>
+    <button class="answer" disabled><span class="key">D</span>Portail en attente</button>
+  </div>
+
+  <div id="feedback" class="feedback hidden"></div>
+
+  <div class="actions">
+    <button id="next" class="btn hidden" type="button">QUESTION SUIVANTE →</button>
+    <button id="pause" class="btn secondary" type="button" disabled>Ⅱ PAUSE</button>
+    <button id="restart" class="btn secondary" type="button">↻ RECOMMENCER</button>
+  </div>
+
+  <div class="foot">
+    <span>⌨️ 1–4 ou A–D répondre · Entrée/Espace avancer · P pause · M son · N musique</span>
+    <span>🔀 Ordre &amp; réponses mélangés à chaque partie</span>
+    <span>💾 Hors ligne · Record &amp; historique locaux</span>
+  </div>
+</main>
+
+<div id="overlay" class="overlay">
+  <div class="modal" id="modal">
+    <div class="modalart">🦾</div>
+    <div class="brand">THE ULTIMATE KNOWLEDGE GAME</div>
+    <h1>PRÊT POUR<br><span style="color:#ab91ff">LE COMBAT ?</span></h1>
+    <p>Traverse 10 niveaux et 100 questions piochées intelligemment dans une banque élargie de <strong>200 questions</strong>. À chaque nouvelle partie, les questions inédites sont priorisées et l’ordre des réponses est mélangé.</p>
+    <div class="tips">
+      <span class="tip-chip">❤️ 5 VIES</span>
+      <span class="tip-chip">⚡ 100 / 200 QUESTIONS</span>
+      <span class="tip-chip">🏆 10 NIVEAUX</span>
+      <span class="tip-chip">🔊 EFFETS &amp; SONS</span>
+    </div>
+    <div class="pool-info" id="poolInfo">🔀 Nouvelles questions prêtes pour cette partie</div>
+    <button id="start" class="btn" type="button">▶ DÉMARRER LA PARTIE</button>
+  </div>
+</div>
+
+<div id="floatLayer" class="float-layer" aria-hidden="true"></div>
+<canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+<script>
+const BANK=[{"category":"CAMEROUN","emoji":"🇨🇲","question":"Quelle est la capitale politique du Cameroun ?","options":["Douala","Yaoundé","Bafoussam","Garoua"],"answer":1,"explanation":"Yaoundé abrite les principales institutions politiques du Cameroun."},{"category":"GÉOGRAPHIE","emoji":"🌊","question":"Quel est le plus grand océan du monde ?","options":["Atlantique","Indien","Pacifique","Arctique"],"answer":2,"explanation":"L’océan Pacifique est le plus vaste de la planète."},{"category":"INFORMATIQUE","emoji":"💾","question":"Combien de bits contient un octet ?","options":["4","8","16","32"],"answer":1,"explanation":"Un octet correspond à huit bits."},{"category":"SCIENCES","emoji":"💧","question":"Quelle est la formule chimique de l’eau ?","options":["CO₂","O₂","H₂O","NaCl"],"answer":2,"explanation":"Une molécule d’eau est composée de deux atomes d’hydrogène et d’un atome d’oxygène."},{"category":"LITTÉRATURE","emoji":"📖","question":"Qui a écrit Les Misérables ?","options":["Émile Zola","Victor Hugo","Molière","Jules Verne"],"answer":1,"explanation":"Victor Hugo a publié Les Misérables en 1862."},{"category":"ESPACE","emoji":"🔴","question":"Quelle planète est surnommée la planète rouge ?","options":["Vénus","Mars","Jupiter","Neptune"],"answer":1,"explanation":"Les oxydes de fer présents à la surface de Mars lui donnent son aspect rougeâtre."},{"category":"BIOLOGIE","emoji":"🌿","question":"Quel gaz les plantes absorbent-elles pour la photosynthèse ?","options":["Oxygène","Azote","Dioxyde de carbone","Hélium"],"answer":2,"explanation":"Les plantes utilisent le dioxyde de carbone pour fabriquer des molécules organiques."},{"category":"ESPACE","emoji":"🪐","question":"Quelle est la plus grande planète du système solaire ?","options":["Saturne","Terre","Jupiter","Uranus"],"answer":2,"explanation":"Jupiter est la plus grande planète du système solaire."},{"category":"ÉCONOMIE","emoji":"💰","question":"Quelle monnaie est utilisée au Cameroun ?","options":["Naira","Cedi","Franc CFA XAF","Euro"],"answer":2,"explanation":"Le Cameroun utilise le franc CFA d’Afrique centrale, code XAF."},{"category":"GÉOGRAPHIE","emoji":"🏜️","question":"Sur quel continent se trouve le Sahara ?","options":["Asie","Afrique","Europe","Amérique"],"answer":1,"explanation":"Le Sahara s’étend dans une grande partie de l’Afrique du Nord."},{"category":"CHIMIE","emoji":"🥇","question":"Quel est le symbole chimique de l’or ?","options":["Ag","Au","Fe","Cu"],"answer":1,"explanation":"Au vient du nom latin aurum."},{"category":"BIOLOGIE","emoji":"❤️","question":"Quel organe pompe le sang dans le corps humain ?","options":["Foie","Cœur","Poumons","Reins"],"answer":1,"explanation":"Le cœur propulse le sang à travers les vaisseaux sanguins."},{"category":"MATHÉMATIQUES","emoji":"🔢","question":"Quelle est la racine carrée de 81 ?","options":["7","8","9","10"],"answer":2,"explanation":"9 × 9 = 81."},{"category":"MATHÉMATIQUES","emoji":"📏","question":"Combien de mètres y a-t-il dans un kilomètre ?","options":["100","500","1 000","10 000"],"answer":2,"explanation":"Un kilomètre équivaut à 1 000 mètres."},{"category":"GÉOGRAPHIE","emoji":"⛰️","question":"Quel est le plus haut sommet du monde au-dessus du niveau de la mer ?","options":["Kilimandjaro","Everest","Mont Blanc","K2"],"answer":1,"explanation":"Le mont Everest, dans l’Himalaya, culmine à environ 8 849 mètres."},{"category":"AFRIQUE","emoji":"🌍","question":"Quel est le plus grand pays africain en superficie ?","options":["Soudan","Algérie","Libye","Tchad"],"answer":1,"explanation":"L’Algérie est le pays le plus vaste du continent africain."},{"category":"AFRIQUE","emoji":"🇬🇭","question":"Quelle est la capitale du Ghana ?","options":["Lomé","Accra","Abuja","Kumasi"],"answer":1,"explanation":"Accra est la capitale du Ghana."},{"category":"GÉOGRAPHIE","emoji":"🏞️","question":"Dans quelle mer le Nil se jette-t-il ?","options":["Mer Rouge","Mer Noire","Mer Méditerranée","Mer d’Arabie"],"answer":2,"explanation":"Le Nil se jette dans la mer Méditerranée par son delta en Égypte."},{"category":"CAMEROUN","emoji":"🌋","question":"Dans quelle région du Cameroun se trouve le mont Cameroun ?","options":["Nord","Sud-Ouest","Extrême-Nord","Est"],"answer":1,"explanation":"Le mont Cameroun est situé dans la région du Sud-Ouest."},{"category":"CAMEROUN","emoji":"🗺️","question":"Combien de régions administratives compte le Cameroun ?","options":["8","9","10","12"],"answer":2,"explanation":"Le Cameroun compte dix régions administratives."},{"category":"CAMEROUN","emoji":"🏙️","question":"Quelle ville est considérée comme la capitale économique du Cameroun ?","options":["Yaoundé","Douala","Bamenda","Maroua"],"answer":1,"explanation":"Douala est le principal centre économique et portuaire du pays."},{"category":"CAMEROUN","emoji":"🏔️","question":"Quelle ville est le chef-lieu de la région de l’Adamaoua ?","options":["Garoua","Bertoua","Ngaoundéré","Bafoussam"],"answer":2,"explanation":"Ngaoundéré est le chef-lieu de l’Adamaoua."},{"category":"CAMEROUN","emoji":"🌉","question":"Quel fleuve traverse la ville de Douala ?","options":["Sanaga","Wouri","Nyong","Logone"],"answer":1,"explanation":"Le Wouri traverse Douala et rejoint le golfe de Guinée."},{"category":"CAMEROUN","emoji":"🏖️","question":"Dans quelle région se trouve la ville balnéaire de Kribi ?","options":["Littoral","Sud","Est","Ouest"],"answer":1,"explanation":"Kribi est une ville côtière située dans la région du Sud."},{"category":"CAMEROUN","emoji":"🌴","question":"Quelle est la capitale régionale du Sud-Ouest camerounais ?","options":["Limbe","Buea","Kumba","Mamfe"],"answer":1,"explanation":"Buea est le chef-lieu de la région du Sud-Ouest."},{"category":"CAMEROUN","emoji":"🗣️","question":"Quelles sont les deux langues officielles du Cameroun ?","options":["Français et anglais","Français et allemand","Anglais et espagnol","Arabe et français"],"answer":0,"explanation":"Le français et l’anglais sont les deux langues officielles du Cameroun."},{"category":"HISTOIRE","emoji":"📅","question":"À quelle date le Cameroun sous administration française a-t-il accédé à l’indépendance ?","options":["1er janvier 1955","1er janvier 1960","20 mai 1972","1er janvier 1975"],"answer":1,"explanation":"Le Cameroun sous administration française est devenu indépendant le 1er janvier 1960."},{"category":"CAMEROUN","emoji":"⭐","question":"Sur quelle bande du drapeau camerounais se trouve l’étoile jaune ?","options":["Verte","Rouge","Jaune","Sur les trois"],"answer":1,"explanation":"L’étoile jaune est placée au centre de la bande rouge."},{"category":"CAMEROUN","emoji":"🏞️","question":"Quelle ville est le chef-lieu de la région de l’Ouest ?","options":["Dschang","Bafoussam","Foumban","Mbouda"],"answer":1,"explanation":"Bafoussam est le chef-lieu de la région de l’Ouest."},{"category":"AFRIQUE","emoji":"🌊","question":"Quel lac borde le Cameroun, le Tchad, le Niger et le Nigeria ?","options":["Lac Victoria","Lac Tanganyika","Lac Tchad","Lac Malawi"],"answer":2,"explanation":"Le lac Tchad se trouve dans un bassin partagé entre plusieurs pays."},{"category":"INFORMATIQUE","emoji":"💻","question":"Que signifie le sigle HTML ?","options":["HyperText Markup Language","High Transfer Machine Link","Home Tool Markup Language","HyperText Machine Logic"],"answer":0,"explanation":"HTML signifie HyperText Markup Language."},{"category":"INFORMATIQUE","emoji":"⚙️","question":"Quel est le rôle principal du CPU ?","options":["Stocker les fichiers","Exécuter les instructions","Afficher les images","Alimenter le PC"],"answer":1,"explanation":"Le processeur exécute les instructions et traite les données."},{"category":"INFORMATIQUE","emoji":"🎨","question":"À quoi sert principalement le CSS sur un site web ?","options":["Gérer la base de données","Mettre en forme les pages","Envoyer les courriels","Créer les serveurs"],"answer":1,"explanation":"CSS permet de définir l’apparence et la mise en page des pages web."},{"category":"INFORMATIQUE","emoji":"🧠","question":"Quelle mémoire est généralement volatile dans un ordinateur ?","options":["SSD","Disque dur","RAM","Clé USB"],"answer":2,"explanation":"La RAM perd généralement son contenu lorsque l’alimentation est coupée."},{"category":"INFORMATIQUE","emoji":"💡","question":"Sur quelle base fonctionne le système binaire ?","options":["Base 2","Base 8","Base 10","Base 16"],"answer":0,"explanation":"Le système binaire utilise les chiffres 0 et 1."},{"category":"INFORMATIQUE","emoji":"⌨️","question":"Comment classe-t-on le clavier d’un ordinateur ?","options":["Périphérique de sortie","Périphérique d’entrée","Unité de stockage","Processeur"],"answer":1,"explanation":"Le clavier permet à l’utilisateur de saisir des informations."},{"category":"INFORMATIQUE","emoji":"🔗","question":"Que désigne principalement une URL ?","options":["Une adresse de ressource web","Un antivirus","Une carte graphique","Un langage de programmation"],"answer":0,"explanation":"Une URL indique l’adresse d’une ressource sur le web."},{"category":"INFORMATIQUE","emoji":"🌐","question":"Lequel de ces logiciels est un navigateur web ?","options":["Excel","Firefox","Photoshop","PowerPoint"],"answer":1,"explanation":"Mozilla Firefox permet de consulter des pages et services du web."},{"category":"INFORMATIQUE","emoji":"🖥️","question":"Quelle est la fonction générale d’un système d’exploitation ?","options":["Gérer les ressources de l’ordinateur","Imprimer uniquement des documents","Remplacer le processeur","Créer automatiquement Internet"],"answer":0,"explanation":"Un système d’exploitation gère le matériel, les fichiers et les applications."},{"category":"INFORMATIQUE","emoji":"📊","question":"Quel logiciel est principalement utilisé pour créer des feuilles de calcul ?","options":["Word","Excel","Paint","VLC"],"answer":1,"explanation":"Microsoft Excel est un logiciel de tableur."},{"category":"ASTRONOMIE","emoji":"🌅","question":"Quel mouvement de la Terre explique l’alternance du jour et de la nuit ?","options":["Sa révolution autour du Soleil","Sa rotation sur elle-même","Le déplacement de la Lune","Les marées"],"answer":1,"explanation":"La rotation terrestre fait alterner les zones éclairées et les zones dans l’obscurité."},{"category":"ASTRONOMIE","emoji":"☀️","question":"Combien de temps dure approximativement une révolution de la Terre autour du Soleil ?","options":["24 heures","30 jours","365 jours","10 ans"],"answer":2,"explanation":"Une révolution terrestre dure environ 365,25 jours."},{"category":"SCIENCES","emoji":"🔥","question":"À quelle température l’eau pure bout-elle au niveau de la mer ?","options":["50 °C","80 °C","100 °C","150 °C"],"answer":2,"explanation":"À pression atmosphérique normale, l’eau pure bout à environ 100 °C."},{"category":"CHIMIE","emoji":"🧪","question":"Quel est le pH d’une solution neutre à environ 25 °C ?","options":["0","5","7","14"],"answer":2,"explanation":"À environ 25 °C, une solution neutre possède un pH de 7."},{"category":"CHIMIE","emoji":"⚛️","question":"Quel est le numéro atomique de l’oxygène ?","options":["6","7","8","10"],"answer":2,"explanation":"L’oxygène possède huit protons dans son noyau."},{"category":"CHIMIE","emoji":"🔩","question":"Quel élément chimique porte le symbole Fe ?","options":["Fluor","Fer","Francium","Phosphore"],"answer":1,"explanation":"Fe est le symbole du fer, issu du latin ferrum."},{"category":"PHYSIQUE","emoji":"🔊","question":"Le son peut-il se propager dans le vide ?","options":["Oui, toujours","Non, il lui faut un milieu matériel","Seulement avec la lumière","Uniquement la nuit"],"answer":1,"explanation":"Le son est une onde mécanique qui nécessite un milieu matériel pour se propager."},{"category":"BIOLOGIE","emoji":"🧬","question":"Quel est le principal rôle de l’ADN ?","options":["Transporter l’oxygène","Porter l’information génétique","Digérer les aliments","Produire les os"],"answer":1,"explanation":"L’ADN porte les informations génétiques des êtres vivants."},{"category":"BIOLOGIE","emoji":"🐘","question":"Quel groupe d’animaux nourrit ses petits avec du lait ?","options":["Reptiles","Mammifères","Poissons","Insectes"],"answer":1,"explanation":"La production de lait par les femelles est une caractéristique des mammifères."},{"category":"BIOLOGIE","emoji":"🦴","question":"Combien d’os compte généralement le squelette d’un adulte ?","options":["106","156","206","306"],"answer":2,"explanation":"Le squelette adulte humain compte généralement environ 206 os."},{"category":"BIOLOGIE","emoji":"🧍","question":"Quel est le plus grand organe du corps humain ?","options":["Le foie","La peau","Le cerveau","Le cœur"],"answer":1,"explanation":"La peau est le plus grand organe du corps humain."},{"category":"BIOLOGIE","emoji":"🫁","question":"Quels organes assurent principalement les échanges gazeux respiratoires ?","options":["Les reins","Les poumons","Le foie","L’estomac"],"answer":1,"explanation":"Les poumons permettent les échanges d’oxygène et de dioxyde de carbone."},{"category":"BIOLOGIE","emoji":"🫘","question":"Quels organes filtrent le sang et produisent l’urine ?","options":["Les reins","Les poumons","Le cœur","La rate"],"answer":0,"explanation":"Les reins filtrent le sang et participent à la production de l’urine."},{"category":"NUTRITION","emoji":"🍊","question":"Quelle vitamine trouve-t-on notamment en grande quantité dans les agrumes ?","options":["Vitamine A","Vitamine B12","Vitamine C","Vitamine K"],"answer":2,"explanation":"Les agrumes, comme les oranges, sont des sources de vitamine C."},{"category":"BIOLOGIE","emoji":"🩸","question":"Quel groupe sanguin est le donneur universel de globules rouges ?","options":["AB positif","A positif","O négatif","B négatif"],"answer":2,"explanation":"Le groupe O négatif est considéré comme donneur universel pour les globules rouges."},{"category":"ESPACE","emoji":"☿️","question":"Quelle planète est la plus proche du Soleil ?","options":["Vénus","Mars","Mercure","Terre"],"answer":2,"explanation":"Mercure est la première planète à partir du Soleil."},{"category":"ESPACE","emoji":"🪐","question":"Quelle planète est particulièrement connue pour ses anneaux ?","options":["Saturne","Mercure","Mars","Terre"],"answer":0,"explanation":"Saturne possède un système d’anneaux très visible et spectaculaire."},{"category":"ESPACE","emoji":"🌙","question":"Quel est le satellite naturel de la Terre ?","options":["Phobos","Titan","La Lune","Europe"],"answer":2,"explanation":"La Lune est le satellite naturel permanent de la Terre."},{"category":"ESPACE","emoji":"🌌","question":"Dans quelle galaxie se trouve notre système solaire ?","options":["Andromède","Voie lactée","Sombrero","Triangle"],"answer":1,"explanation":"Le Soleil et notre système solaire appartiennent à la Voie lactée."},{"category":"ASTRONOMIE","emoji":"✨","question":"Le Soleil est-il une planète ou une étoile ?","options":["Une planète","Une étoile","Un satellite","Une comète"],"answer":1,"explanation":"Le Soleil est une étoile qui produit de l’énergie par fusion nucléaire."},{"category":"ANIMAUX","emoji":"🐋","question":"Quel est le plus grand animal connu sur Terre ?","options":["Éléphant","Requin blanc","Baleine bleue","Girafe"],"answer":2,"explanation":"La baleine bleue est le plus grand animal connu."},{"category":"ANIMAUX","emoji":"🐘","question":"Quel est le plus grand animal terrestre vivant actuellement ?","options":["Rhinocéros","Éléphant d’Afrique","Hippopotame","Girafe"],"answer":1,"explanation":"L’éléphant d’Afrique est le plus grand animal terrestre vivant actuellement."},{"category":"ANIMAUX","emoji":"🐆","question":"Quel animal est réputé pour sa vitesse de course sur terre ?","options":["Lion","Guépard","Léopard","Loup"],"answer":1,"explanation":"Le guépard est le mammifère terrestre le plus rapide sur de courtes distances."},{"category":"ANIMAUX","emoji":"🐧","question":"Le manchot est-il un oiseau ?","options":["Oui","Non","Un poisson","Un mammifère"],"answer":0,"explanation":"Le manchot est un oiseau, même s’il ne vole pas."},{"category":"ANIMAUX","emoji":"🐸","question":"À quel groupe appartient la grenouille ?","options":["Mammifères","Amphibiens","Reptiles","Oiseaux"],"answer":1,"explanation":"La grenouille est un amphibien, capable de vivre dans l’eau et sur terre."},{"category":"BOTANIQUE","emoji":"🎋","question":"À quelle famille de plantes appartient le bambou ?","options":["Les graminées","Les fougères","Les cactus","Les mousses"],"answer":0,"explanation":"Le bambou appartient à la famille des graminées, comme le riz et le maïs."},{"category":"GÉOGRAPHIE","emoji":"🌳","question":"Sur quel continent se trouve la forêt amazonienne ?","options":["Afrique","Asie","Amérique du Sud","Europe"],"answer":2,"explanation":"La forêt amazonienne se trouve principalement en Amérique du Sud."},{"category":"GÉOGRAPHIE","emoji":"🏔️","question":"Sur quel continent se trouve la cordillère des Andes ?","options":["Afrique","Amérique du Sud","Europe","Océanie"],"answer":1,"explanation":"Les Andes s’étendent le long de la partie occidentale de l’Amérique du Sud."},{"category":"GÉOGRAPHIE","emoji":"🌍","question":"Que sépare principalement l’équateur terrestre ?","options":["Est et Ouest","Nord et Sud","Les océans et les continents","Les pôles"],"answer":1,"explanation":"L’équateur sépare les hémisphères Nord et Sud."},{"category":"NAVIGATION","emoji":"🧭","question":"Dans quelle direction s’oriente généralement l’aiguille d’une boussole ?","options":["Est-Ouest","Nord-Sud","Haut-Bas","Nord-Est uniquement"],"answer":1,"explanation":"L’aiguille aimantée s’aligne approximativement selon la direction nord-sud magnétique."},{"category":"CARTOGRAPHIE","emoji":"🗺️","question":"Que représente l’échelle d’une carte ?","options":["La couleur des reliefs","Le rapport entre distance sur la carte et distance réelle","Le nombre de villes","La hauteur des montagnes uniquement"],"answer":1,"explanation":"L’échelle permet de relier une distance mesurée sur la carte à la distance réelle."},{"category":"AFRIQUE","emoji":"🇳🇬","question":"Quelle est la capitale politique du Nigeria ?","options":["Lagos","Abuja","Kano","Ibadan"],"answer":1,"explanation":"Abuja est la capitale du Nigeria, même si Lagos reste une grande métropole économique."},{"category":"AFRIQUE","emoji":"🇪🇬","question":"Quelle est la capitale de l’Égypte ?","options":["Alexandrie","Le Caire","Gizeh","Louxor"],"answer":1,"explanation":"Le Caire est la capitale de l’Égypte."},{"category":"GÉOGRAPHIE","emoji":"🇧🇷","question":"Quelle est la langue officielle du Brésil ?","options":["Espagnol","Portugais","Français","Anglais"],"answer":1,"explanation":"Le portugais est la langue officielle du Brésil."},{"category":"GÉOGRAPHIE","emoji":"🗻","question":"Dans quel pays se trouve le Kilimandjaro ?","options":["Kenya","Tanzanie","Éthiopie","Ouganda"],"answer":1,"explanation":"Le Kilimandjaro se trouve en Tanzanie, près de la frontière kenyane."},{"category":"GÉOGRAPHIE","emoji":"🏞️","question":"Quel est le plus grand lac africain par superficie ?","options":["Lac Tchad","Lac Victoria","Lac Malawi","Lac Albert"],"answer":1,"explanation":"Le lac Victoria est le plus vaste lac africain par superficie."},{"category":"GÉOGRAPHIE","emoji":"🍁","question":"Quelle est la capitale du Canada ?","options":["Toronto","Vancouver","Ottawa","Montréal"],"answer":2,"explanation":"Ottawa est la capitale du Canada."},{"category":"GÉOGRAPHIE","emoji":"🇩🇪","question":"Quelle est la capitale de l’Allemagne ?","options":["Munich","Berlin","Hambourg","Francfort"],"answer":1,"explanation":"Berlin est la capitale de l’Allemagne."},{"category":"ÉCONOMIE","emoji":"💴","question":"Quelle monnaie est utilisée au Japon ?","options":["Yuan","Won","Yen","Baht"],"answer":2,"explanation":"Le yen est la monnaie officielle du Japon."},{"category":"GÉOGRAPHIE","emoji":"🦘","question":"Dans quel pays se trouve la ville de Sydney ?","options":["Nouvelle-Zélande","Australie","Afrique du Sud","Canada"],"answer":1,"explanation":"Sydney est une grande ville de l’est de l’Australie."},{"category":"SPORT","emoji":"⚽","question":"Combien de joueurs une équipe de football compte-t-elle sur le terrain au coup d’envoi ?","options":["9","10","11","12"],"answer":2,"explanation":"Une équipe de football aligne onze joueurs sur le terrain."},{"category":"SPORT","emoji":"🏀","question":"Combien de joueurs d’une équipe de basketball sont sur le terrain ?","options":["4","5","6","7"],"answer":1,"explanation":"Une équipe de basketball joue avec cinq joueurs sur le terrain."},{"category":"SPORT","emoji":"🏅","question":"Combien d’anneaux compte le symbole olympique ?","options":["4","5","6","7"],"answer":1,"explanation":"Le symbole olympique comporte cinq anneaux entrelacés."},{"category":"SPORT","emoji":"🎾","question":"Combien existe-t-il de tournois du Grand Chelem en tennis chaque année ?","options":["2","3","4","5"],"answer":2,"explanation":"Les quatre tournois sont l’Open d’Australie, Roland-Garros, Wimbledon et l’US Open."},{"category":"SPORT","emoji":"🏃","question":"Quelle est la distance officielle d’un marathon ?","options":["21,097 km","30 km","42,195 km","50 km"],"answer":2,"explanation":"La distance officielle d’un marathon est de 42,195 kilomètres."},{"category":"SPORT","emoji":"🏆","question":"Quel pays a remporté la Coupe du monde masculine de football 2022 ?","options":["France","Brésil","Argentine","Croatie"],"answer":2,"explanation":"L’Argentine a remporté la finale contre la France après une séance de tirs au but."},{"category":"SPORT","emoji":"🌍","question":"Dans quelle ville se trouve le siège de la FIFA ?","options":["Paris","Zurich","Madrid","Londres"],"answer":1,"explanation":"Le siège de la FIFA se trouve à Zurich, en Suisse."},{"category":"SPORT","emoji":"🏐","question":"Combien de joueurs d’une équipe de volleyball sont normalement sur le terrain ?","options":["5","6","7","8"],"answer":1,"explanation":"Une équipe de volleyball joue avec six joueurs sur le terrain."},{"category":"JEUX","emoji":"♟️","question":"Au jeu d’échecs, comment le roi se déplace-t-il normalement ?","options":["De deux cases","D’une case dans toute direction","Seulement en diagonale","En sautant trois cases"],"answer":1,"explanation":"Le roi se déplace d’une case dans n’importe quelle direction, sauf lors du roque."},{"category":"SPORT","emoji":"🥅","question":"Au football, dans quelle zone le gardien peut-il normalement prendre le ballon avec les mains ?","options":["Dans tout le terrain","Dans sa propre surface de réparation","Dans le rond central","Uniquement dans le but"],"answer":1,"explanation":"Le gardien peut utiliser ses mains dans sa propre surface de réparation, sous réserve des règles applicables."},{"category":"MATHÉMATIQUES","emoji":"✖️","question":"Combien font 12 × 12 ?","options":["124","132","144","154"],"answer":2,"explanation":"12 multiplié par 12 donne 144."},{"category":"MATHÉMATIQUES","emoji":"💯","question":"Combien représentent 25 % de 200 ?","options":["25","40","50","75"],"answer":2,"explanation":"Un quart de 200 correspond à 50."},{"category":"MATHÉMATIQUES","emoji":"🔢","question":"Lequel de ces nombres est premier ?","options":["15","17","21","27"],"answer":1,"explanation":"17 possède exactement deux diviseurs positifs : 1 et 17."},{"category":"MATHÉMATIQUES","emoji":"⚡","question":"Combien vaut 2 puissance 5 ?","options":["16","24","32","64"],"answer":2,"explanation":"2 × 2 × 2 × 2 × 2 = 32."},{"category":"MATHÉMATIQUES","emoji":"🏛️","question":"Que représente le chiffre romain X ?","options":["5","10","50","100"],"answer":1,"explanation":"Dans la numération romaine, X représente 10."},{"category":"GÉOMÉTRIE","emoji":"📐","question":"Quelle est la somme des angles intérieurs d’un triangle plan ?","options":["90°","180°","270°","360°"],"answer":1,"explanation":"Dans la géométrie euclidienne plane, la somme des trois angles est 180 degrés."},{"category":"MESURES","emoji":"🥛","question":"Combien de millilitres contient un litre ?","options":["100","500","1 000","10 000"],"answer":2,"explanation":"Un litre équivaut à 1 000 millilitres."},{"category":"GÉOMÉTRIE","emoji":"🔷","question":"Combien mesure un angle plat ?","options":["90°","120°","180°","360°"],"answer":2,"explanation":"Un angle plat forme une ligne droite et mesure 180 degrés."},{"category":"MESURES","emoji":"⏰","question":"Combien de minutes contient une heure ?","options":["30","45","60","100"],"answer":2,"explanation":"Une heure contient 60 minutes."},{"category":"GÉOMÉTRIE","emoji":"📏","question":"Quelle est la somme des angles intérieurs d’un quadrilatère simple plan ?","options":["180°","270°","360°","540°"],"answer":2,"explanation":"La somme des angles intérieurs de tout quadrilatère simple plan est 360 degrés."},{"category":"CAMEROUN","emoji":"🏙️","question":"Quelle ville est le chef-lieu de la région du Nord au Cameroun ?","options":["Maroua","Garoua","Ngaoundéré","Kousséri"],"answer":1,"explanation":"Garoua est la capitale régionale du Nord et un important port fluvial sur la Bénoué."},{"category":"CAMEROUN","emoji":"🌵","question":"Quelle ville est le chef-lieu de la région de l’Extrême-Nord ?","options":["Garoua","Maroua","Mokolo","Yagoua"],"answer":1,"explanation":"Maroua est le chef-lieu de la région de l’Extrême-Nord du Cameroun."},{"category":"CAMEROUN","emoji":"🌲","question":"Quel est le chef-lieu de la région de l’Est au Cameroun ?","options":["Batouri","Bertoua","Yokadouma","Abong-Mbang"],"answer":1,"explanation":"Bertoua est la capitale administrative de la région de l’Est."},{"category":"CAMEROUN","emoji":"🌊","question":"Quel fleuve est le plus long à couler entièrement ou presque au Cameroun ?","options":["Wouri","Sanaga","Nyong","Bénoué"],"answer":1,"explanation":"La Sanaga est le plus long fleuve du Cameroun avec environ 918 km."},{"category":"CAMEROUN","emoji":"🦁","question":"Quel célèbre parc national se trouve dans le Nord du Cameroun ?","options":["Parc de la Lopé","Parc de Waza","Parc de la Pendjari","Parc de Taï"],"answer":1,"explanation":"Le parc national de Waza est l’une des réserves animalières les plus connues du Cameroun."},{"category":"CAMEROUN","emoji":"⚽","question":"Quel est le surnom de l’équipe nationale masculine de football du Cameroun ?","options":["Les Éléphants","Les Lions Indomptables","Les Super Eagles","Les Panthères"],"answer":1,"explanation":"La sélection camerounaise est surnommée les Lions Indomptables."},{"category":"CAMEROUN","emoji":"🏔️","question":"Quelle est l’altitude approximative du mont Cameroun ?","options":["2 500 m","3 200 m","4 040 m","5 895 m"],"answer":2,"explanation":"Le mont Cameroun (Fako) culmine à environ 4 040 mètres, c’est le plus haut sommet d’Afrique centrale et occidentale."},{"category":"CAMEROUN","emoji":"🏛️","question":"Quelle ville est le chef-lieu de la région du Nord-Ouest ?","options":["Buea","Bamenda","Kumbo","Wum"],"answer":1,"explanation":"Bamenda est la capitale de la région du Nord-Ouest."},{"category":"CAMEROUN","emoji":"🌴","question":"Quelle ville côtière camerounaise est célèbre pour ses plages de sable noir ?","options":["Limbe","Ebolowa","Bafang","Nkongsamba"],"answer":0,"explanation":"Limbe, au pied du mont Cameroun, est réputée pour ses plages de sable volcanique noir."},{"category":"CAMEROUN","emoji":"🍲","question":"Quel plat traditionnel camerounais est préparé à base de feuilles de vernonia et d’arachides ?","options":["Ndolé","Thieboudienne","Alloco","Mafé"],"answer":0,"explanation":"Le ndolé est un plat emblématique du Cameroun cuisiné avec des feuilles amères et de la pâte d’arachide."},{"category":"AFRIQUE","emoji":"🇸🇳","question":"Quelle est la capitale du Sénégal ?","options":["Saint-Louis","Dakar","Thiès","Abidjan"],"answer":1,"explanation":"Dakar, située sur la presqu’île du Cap-Vert, est la capitale du Sénégal."},{"category":"AFRIQUE","emoji":"🇨🇮","question":"Quelle est la capitale politique de la Côte d’Ivoire ?","options":["Abidjan","Bouaké","Yamoussoukro","San-Pédro"],"answer":2,"explanation":"Yamoussoukro est la capitale politique depuis 1983, tandis qu’Abidjan est la capitale économique."},{"category":"AFRIQUE","emoji":"🇬🇦","question":"Quelle est la capitale du Gabon ?","options":["Port-Gentil","Franceville","Libreville","Oyem"],"answer":2,"explanation":"Libreville est la capitale politique et administrative du Gabon."},{"category":"AFRIQUE","emoji":"🇰🇪","question":"Quelle est la capitale du Kenya ?","options":["Mombasa","Nairobi","Kampala","Kigali"],"answer":1,"explanation":"Nairobi est la capitale et la plus grande ville du Kenya."},{"category":"AFRIQUE","emoji":"🏜️","question":"Quel désert se situe dans le sud de l’Afrique, notamment en Namibie ?","options":["Gobi","Namib","Atacama","Sonora"],"answer":1,"explanation":"Le désert du Namib s’étend le long de la côte atlantique de la Namibie."},{"category":"AFRIQUE","emoji":"💧","question":"Quel grand fleuve sépare Kinshasa de Brazzaville ?","options":["Le Nil","Le Niger","Le Congo","Le Zambèze"],"answer":2,"explanation":"Le fleuve Congo sépare les deux capitales les plus proches du monde."},{"category":"AFRIQUE","emoji":"🇲🇦","question":"Quelle est la capitale du Maroc ?","options":["Casablanca","Marrakech","Rabat","Fès"],"answer":2,"explanation":"Rabat est la capitale administrative du Maroc."},{"category":"AFRIQUE","emoji":"🇿🇦","question":"Combien de capitales officielles possède l’Afrique du Sud ?","options":["Une","Deux","Trois","Quatre"],"answer":2,"explanation":"Elle en compte trois : Pretoria (administrative), Le Cap (législative) et Bloemfontein (judiciaire)."},{"category":"GÉOGRAPHIE","emoji":"🇯🇵","question":"Quelle est la capitale du Japon ?","options":["Kyoto","Osaka","Tokyo","Séoul"],"answer":2,"explanation":"Tokyo est la capitale du Japon depuis le XIXe siècle."},{"category":"GÉOGRAPHIE","emoji":"🇮🇹","question":"Quelle est la capitale de l’Italie ?","options":["Milan","Venise","Rome","Naples"],"answer":2,"explanation":"Rome, surnommée la Ville éternelle, est la capitale de l’Italie."},{"category":"GÉOGRAPHIE","emoji":"🇪🇸","question":"Quelle est la capitale de l’Espagne ?","options":["Barcelone","Madrid","Séville","Valence"],"answer":1,"explanation":"Madrid se situe au centre de la péninsule ibérique et est la capitale de l’Espagne."},{"category":"GÉOGRAPHIE","emoji":"🌎","question":"Quel fleuve possède le plus grand débit au monde ?","options":["Le Nil","L’Amazone","Le Mississippi","Le Yangtsé"],"answer":1,"explanation":"L’Amazone transporte plus d’eau que tout autre fleuve sur Terre."},{"category":"GÉOGRAPHIE","emoji":"🏝️","question":"Quelle est la plus grande île du monde ?","options":["Madagascar","Bornéo","Groenland","Islande"],"answer":2,"explanation":"Le Groenland est la plus vaste île du globe (hors continents)."},{"category":"GÉOGRAPHIE","emoji":"🇬🇷","question":"Dans quel pays se trouve l’Acropole d’Athènes ?","options":["Italie","Turquie","Grèce","Égypte"],"answer":2,"explanation":"L’Acropole surplombe Athènes, capitale de la Grèce."},{"category":"GÉOGRAPHIE","emoji":"🏔️","question":"Quel pays est célèbre pour ses fjords spectaculaires ?","options":["Norvège","Portugal","Hongrie","Pologne"],"answer":0,"explanation":"La côte norvégienne est mondialement connue pour ses fjords creusés par les glaciers."},{"category":"GÉOGRAPHIE","emoji":"🌊","question":"Quel canal relie la mer Méditerranée à la mer Rouge ?","options":["Canal de Panama","Canal de Suez","Canal de Corinthe","Canal de Kiel"],"answer":1,"explanation":"Inauguré en 1869 en Égypte, le canal de Suez raccourcit le trajet maritime entre l’Europe et l’Asie."},{"category":"GÉOGRAPHIE","emoji":"🇲🇽","question":"Quelle est la capitale du Mexique ?","options":["Guadalajara","Cancún","Mexico","Monterrey"],"answer":2,"explanation":"Mexico est construite sur l’ancien emplacement de la cité aztèque de Tenochtitlan."},{"category":"GÉOGRAPHIE","emoji":"🇷🇺","question":"Quel est le plus grand pays du monde en superficie ?","options":["Canada","Chine","Russie","États-Unis"],"answer":2,"explanation":"La Russie couvre plus de 17 millions de kilomètres carrés."},{"category":"HISTOIRE","emoji":"🏛️","question":"Quelle civilisation antique a construit les pyramides de Gizeh ?","options":["Les Romains","Les Égyptiens","Les Grecs","Les Mayas"],"answer":1,"explanation":"Les pyramides de Gizeh ont été édifiées par les anciens Égyptiens il y a plus de 4 500 ans."},{"category":"HISTOIRE","emoji":"🚀","question":"En quelle année Neil Armstrong a-t-il marché sur la Lune ?","options":["1961","1965","1969","1972"],"answer":2,"explanation":"Neil Armstrong a posé le pied sur la Lune le 21 juillet 1969 (heure française/camerounaise) lors d’Apollo 11."},{"category":"HISTOIRE","emoji":"🧱","question":"En quelle année le mur de Berlin est-il tombé ?","options":["1979","1985","1989","1993"],"answer":2,"explanation":"Le mur de Berlin est tombé le 9 novembre 1989."},{"category":"HISTOIRE","emoji":"📜","question":"En quelle année a débuté la Révolution française ?","options":["1776","1789","1804","1848"],"answer":1,"explanation":"La prise de la Bastille le 14 juillet 1789 marque le début de la Révolution française."},{"category":"HISTOIRE","emoji":"⛵","question":"Quel navigateur a atteint les Amériques en 1492 pour le compte de l’Espagne ?","options":["Vasco de Gama","Magellan","Christophe Colomb","Jacques Cartier"],"answer":2,"explanation":"Christophe Colomb a débarqué aux Antilles en octobre 1492."},{"category":"HISTOIRE","emoji":"✊","question":"Quel dirigeant sud-africain est devenu le premier président noir d’Afrique du Sud en 1994 ?","options":["Desmond Tutu","Nelson Mandela","Kwame Nkrumah","Thomas Sankara"],"answer":1,"explanation":"Nelson Mandela a été élu président après la fin de l’apartheid."},{"category":"HISTOIRE","emoji":"🖨️","question":"Qui a popularisé l’imprimerie à caractères mobiles en Europe au XVe siècle ?","options":["Léonard de Vinci","Johannes Gutenberg","Galilée","Isaac Newton"],"answer":1,"explanation":"Gutenberg a mis au point la presse typographique vers 1450 à Mayence."},{"category":"HISTOIRE","emoji":"⚔️","question":"En quelle année a pris fin la Seconde Guerre mondiale ?","options":["1942","1944","1945","1947"],"answer":2,"explanation":"La Seconde Guerre mondiale s’est achevée en 1945."},{"category":"HISTOIRE","emoji":"🏰","question":"Quel empire antique avait Rome pour capitale ?","options":["L’Empire ottoman","L’Empire romain","L’Empire perse","L’Empire inca"],"answer":1,"explanation":"L’Empire romain s’étendait tout autour du bassin méditerranéen."},{"category":"HISTOIRE","emoji":"🗽","question":"Quel pays a offert la statue de la Liberté aux États-Unis ?","options":["Le Royaume-Uni","La France","L’Italie","L’Espagne"],"answer":1,"explanation":"La France a offert la statue de la Liberté en 1886 pour célébrer l’amitié franco-américaine."},{"category":"PHYSIQUE","emoji":"⚡","question":"Quelle est l’unité de mesure de la puissance électrique ?","options":["Volt","Ampère","Watt","Ohm"],"answer":2,"explanation":"Le watt (W) mesure la puissance, nommé en hommage à James Watt."},{"category":"PHYSIQUE","emoji":"💡","question":"Quelle est la vitesse approximative de la lumière dans le vide ?","options":["30 000 km/s","150 000 km/s","300 000 km/s","1 000 000 km/s"],"answer":2,"explanation":"La lumière se déplace à environ 299 792 km par seconde dans le vide."},{"category":"PHYSIQUE","emoji":"🍎","question":"Quel savant est célèbre pour sa loi universelle de la gravitation ?","options":["Albert Einstein","Isaac Newton","Nikola Tesla","Louis Pasteur"],"answer":1,"explanation":"Isaac Newton a formulé la loi de la gravitation universelle en 1687."},{"category":"CHIMIE","emoji":"🧪","question":"Quel gaz compose environ 78 % de l’atmosphère terrestre ?","options":["Oxygène","Dioxyde de carbone","Azote","Argon"],"answer":2,"explanation":"L’air sec contient environ 78 % d’azote et 21 % d’oxygène."},{"category":"CHIMIE","emoji":"💎","question":"De quel élément chimique le diamant est-il entièrement constitué ?","options":["Silicium","Carbone","Quartz","Calcium"],"answer":1,"explanation":"Le diamant est une forme cristalline pure du carbone."},{"category":"CHIMIE","emoji":"🧂","question":"Quelle est la formule chimique du sel de table ?","options":["H₂O","NaCl","CO₂","CH₄"],"answer":1,"explanation":"Le sel de table est du chlorure de sodium (NaCl)."},{"category":"CHIMIE","emoji":"🥈","question":"Quel est le symbole chimique de l’argent ?","options":["Au","Ar","Ag","Al"],"answer":2,"explanation":"Ag provient du mot latin argentum."},{"category":"SCIENCES","emoji":"🌡️","question":"À quelle température l’eau pure gèle-t-elle à pression normale ?","options":["-10 °C","0 °C","4 °C","32 °C"],"answer":1,"explanation":"L’eau pure passe de l’état liquide à l’état solide à 0 °C."},{"category":"PHYSIQUE","emoji":"🌈","question":"Combien de couleurs composent traditionnellement l’arc-en-ciel ?","options":["5","6","7","9"],"answer":2,"explanation":"On distingue classiquement 7 couleurs : rouge, orange, jaune, vert, bleu, indigo et violet."},{"category":"SCIENCES","emoji":"🧲","question":"Deux pôles magnétiques identiques (Nord et Nord) ont tendance à…","options":["S’attirer","Se repousser","Se neutraliser","Tourner en rond"],"answer":1,"explanation":"Deux pôles de même nature se repoussent, tandis que deux pôles opposés s’attirent."},{"category":"BIOLOGIE","emoji":"🔬","question":"Quelle est l’unité de base de tous les êtres vivants ?","options":["L’atome","La cellule","Le nerf","Le muscle"],"answer":1,"explanation":"La cellule est la plus petite unité structurelle et fonctionnelle du vivant."},{"category":"BIOLOGIE","emoji":"🧠","question":"Quel organe consomme à lui seul environ 20 % de l’énergie du corps au repos ?","options":["Le cœur","Le cerveau","L’estomac","Le foie"],"answer":1,"explanation":"Bien qu’il ne pèse qu’environ 2 % du corps, le cerveau est très gourmand en énergie."},{"category":"ESPACE","emoji":"☀️","question":"Combien de planètes compte officiellement le système solaire ?","options":["7","8","9","10"],"answer":1,"explanation":"Depuis 2006, le système solaire compte huit planètes (Pluton est classée planète naine)."},{"category":"ESPACE","emoji":"🔵","question":"Quelle planète est la plus éloignée du Soleil dans notre système solaire ?","options":["Saturne","Uranus","Neptune","Vénus"],"answer":2,"explanation":"Neptune est la huitième et dernière planète à partir du Soleil."},{"category":"ESPACE","emoji":"🔥","question":"Quelle est la planète la plus chaude du système solaire ?","options":["Mercure","Vénus","Mars","Jupiter"],"answer":1,"explanation":"Vénus est plus chaude que Mercure à cause de son immense effet de serre."},{"category":"ASTRONOMIE","emoji":"⏱️","question":"Combien de temps la lumière du Soleil met-elle environ pour atteindre la Terre ?","options":["8 secondes","8 minutes","1 heure","24 heures"],"answer":1,"explanation":"La lumière solaire parcourt les 150 millions de km jusqu’à la Terre en environ 8 minutes et 20 secondes."},{"category":"ESPACE","emoji":"☄️","question":"Comment appelle-t-on le phénomène où la Lune passe entre la Terre et le Soleil ?","options":["Éclipse lunaire","Éclipse solaire","Solstice","Équinoxe"],"answer":1,"explanation":"Lors d’une éclipse solaire, la Lune masque totalement ou partiellement le Soleil."},{"category":"ESPACE","emoji":"🔭","question":"Comment s’appelle le célèbre télescope spatial lancé en 1990 ?","options":["Kepler","Hubble","Voyager","Apollo"],"answer":1,"explanation":"Le télescope spatial Hubble a révolutionné notre observation de l’univers."},{"category":"ASTRONOMIE","emoji":"🌗","question":"Combien de temps dure environ un cycle complet des phases de la Lune ?","options":["7 jours","14 jours","29,5 jours","365 jours"],"answer":2,"explanation":"Une lunaison dure environ 29 jours et demi."},{"category":"ESPACE","emoji":"🪐","question":"Combien de fois la Terre est-elle plus petite que Jupiter en diamètre (environ) ?","options":["2 fois","5 fois","11 fois","50 fois"],"answer":2,"explanation":"Le diamètre de Jupiter est environ 11 fois supérieur à celui de la Terre."},{"category":"INFORMATIQUE","emoji":"🐍","question":"Quel langage de programmation porte le nom d’une troupe humoristique britannique ?","options":["Java","Python","Ruby","Swift"],"answer":1,"explanation":"Python tire son nom des Monty Python, et non du serpent."},{"category":"INFORMATIQUE","emoji":"📶","question":"Que signifie le sigle Wi-Fi ?","options":["Wireless Fidelity","Wide Fiber","Web Filter","Wire Finder"],"answer":0,"explanation":"Wi-Fi est couramment associé à Wireless Fidelity (même si c’est avant tout une marque commerciale)."},{"category":"INFORMATIQUE","emoji":"📄","question":"Quel format de fichier a été créé par Adobe pour préserver la mise en page ?","options":["PNG","MP3","PDF","CSV"],"answer":2,"explanation":"PDF signifie Portable Document Format."},{"category":"INFORMATIQUE","emoji":"🔒","question":"Quel protocole sécurise la navigation web avec un cadenas ?","options":["HTTP","HTTPS","FTP","SMTP"],"answer":1,"explanation":"HTTPS ajoute le chiffrement TLS/SSL pour protéger les échanges."},{"category":"INFORMATIQUE","emoji":"🧮","question":"Combien d’octets y a-t-il dans 1 kilooctet (en base 10) ?","options":["100","512","1 000","8 000"],"answer":2,"explanation":"Selon le système international, 1 ko vaut 1 000 octets (1 Kio = 1 024 octets)."},{"category":"INFORMATIQUE","emoji":"🤖","question":"Que signifie le sigle IA ?","options":["Internet Avancé","Intelligence Artificielle","Interface Automatique","Index Algorithmique"],"answer":1,"explanation":"L’intelligence artificielle désigne les systèmes informatiques capables de simuler certaines tâches cognitives."},{"category":"INFORMATIQUE","emoji":"🐧","question":"Quel animal est la mascotte officielle du système d’exploitation Linux ?","options":["Un renard","Un panda","Un manchot","Un loup"],"answer":2,"explanation":"Tux est un manchot, la mascotte emblématique du noyau Linux."},{"category":"INFORMATIQUE","emoji":"📋","question":"Quel raccourci clavier permet de copier une sélection sur Windows ?","options":["Ctrl + V","Ctrl + C","Ctrl + X","Ctrl + Z"],"answer":1,"explanation":"Ctrl + C copie, Ctrl + V colle, Ctrl + X coupe et Ctrl + Z annule."},{"category":"INFORMATIQUE","emoji":"🗄️","question":"Quel langage sert principalement à interroger les bases de données relationnelles ?","options":["HTML","CSS","SQL","PNG"],"answer":2,"explanation":"SQL (Structured Query Language) permet de manipuler et interroger les bases relationnelles."},{"category":"INFORMATIQUE","emoji":"🌍","question":"Qui est considéré comme l’inventeur du World Wide Web ?","options":["Bill Gates","Tim Berners-Lee","Steve Jobs","Mark Zuckerberg"],"answer":1,"explanation":"Tim Berners-Lee a inventé le Web au CERN en 1989."},{"category":"MATHÉMATIQUES","emoji":"🥧","question":"Quelle est la valeur approchée de π (Pi) à deux décimales ?","options":["3,12","3,14","3,16","3,41"],"answer":1,"explanation":"Pi vaut approximativement 3,14159."},{"category":"MATHÉMATIQUES","emoji":"✖️","question":"Combien font 15 × 6 ?","options":["75","80","90","95"],"answer":2,"explanation":"15 × 6 = 90."},{"category":"MATHÉMATIQUES","emoji":"➗","question":"Combien vaut la moitié de 150 ?","options":["65","70","75","85"],"answer":2,"explanation":"150 divisé par 2 donne 75."},{"category":"MATHÉMATIQUES","emoji":"🔢","question":"Combien de côtés possède un hexagone ?","options":["5","6","7","8"],"answer":1,"explanation":"Le préfixe hexa signifie six."},{"category":"MATHÉMATIQUES","emoji":"📐","question":"Combien de côtés possède un octogone ?","options":["6","7","8","10"],"answer":2,"explanation":"Un octogone a huit côtés, comme un panneau Stop."},{"category":"MATHÉMATIQUES","emoji":"🏛️","question":"Que représente le chiffre romain L ?","options":["25","50","100","500"],"answer":1,"explanation":"En chiffres romains, L vaut 50, C vaut 100 et D vaut 500."},{"category":"MATHÉMATIQUES","emoji":"⚡","question":"Combien font 9 au carré (9²) ?","options":["18","72","81","99"],"answer":2,"explanation":"9 × 9 = 81."},{"category":"MATHÉMATIQUES","emoji":"📊","question":"Quelle est la moyenne des nombres 10, 20 et 30 ?","options":["15","20","25","30"],"answer":1,"explanation":"(10 + 20 + 30) / 3 = 60 / 3 = 20."},{"category":"SPORT","emoji":"⏱️","question":"Combien de temps dure un match de football réglementaire (hors prolongations) ?","options":["60 minutes","80 minutes","90 minutes","120 minutes"],"answer":2,"explanation":"Un match comporte deux mi-temps de 45 minutes."},{"category":"SPORT","emoji":"🥇","question":"Tous les combien d’années ont lieu les Jeux olympiques d’été ?","options":["2 ans","3 ans","4 ans","5 ans"],"answer":2,"explanation":"Les Jeux olympiques d’été sont organisés tous les quatre ans."},{"category":"SPORT","emoji":"🇨🇲","question":"Quel attaquant camerounais a remporté la Ligue des champions avec Barcelone et l’Inter Milan ?","options":["Roger Milla","Samuel Eto’o","Rigobert Song","Patrick Mboma"],"answer":1,"explanation":"Samuel Eto’o est le seul joueur à avoir réalisé deux triplés consécutifs avec deux clubs différents."},{"category":"SPORT","emoji":"🏀","question":"Combien vaut un panier réussi derrière la ligne des trois points au basketball ?","options":["2 points","3 points","4 points","5 points"],"answer":1,"explanation":"Un tir réussi au-delà de l’arc rapporte 3 points."},{"category":"SPORT","emoji":"🥊","question":"Dans quel sport s’affronte-t-on sur un ring avec des gants ?","options":["Escrime","Judo","Boxe","Badminton"],"answer":2,"explanation":"La boxe oppose deux athlètes sur un ring."},{"category":"SPORT","emoji":"🚴","question":"Quelle célèbre course cycliste se termine traditionnellement à Paris ?","options":["Le Giro","La Vuelta","Le Tour de France","Paris-Roubaix"],"answer":2,"explanation":"Le Tour de France est la plus célèbre course cycliste par étapes au monde."},{"category":"SPORT","emoji":"🏃","question":"Qui détient le record du monde du 100 mètres masculin (9,58 s) ?","options":["Carl Lewis","Usain Bolt","Justin Gatlin","Tyson Gay"],"answer":1,"explanation":"Le Jamaïcain Usain Bolt a établi ce record à Berlin en 2009."},{"category":"SPORT","emoji":"🎾","question":"Quel tournoi du Grand Chelem se joue sur terre battue ?","options":["Wimbledon","US Open","Roland-Garros","Open d’Australie"],"answer":2,"explanation":"Roland-Garros se dispute chaque printemps à Paris sur terre battue."},{"category":"ART & CULTURE","emoji":"🎨","question":"Qui a peint la Joconde (Mona Lisa) ?","options":["Michel-Ange","Léonard de Vinci","Pablo Picasso","Vincent van Gogh"],"answer":1,"explanation":"Léonard de Vinci a peint la Joconde au début du XVIe siècle ; elle est exposée au Louvre."},{"category":"LITTÉRATURE","emoji":"👑","question":"Qui est l’auteur du roman « Le Petit Prince » ?","options":["Albert Camus","Antoine de Saint-Exupéry","Jean de La Fontaine","Charles Perrault"],"answer":1,"explanation":"Publié en 1943, Le Petit Prince est l’un des livres les plus traduits au monde."},{"category":"LITTÉRATURE","emoji":"🎭","question":"Quel dramaturge anglais a écrit « Roméo et Juliette » ?","options":["Charles Dickens","William Shakespeare","Oscar Wilde","George Orwell"],"answer":1,"explanation":"William Shakespeare a écrit cette célèbre tragédie à la fin du XVIe siècle."},{"category":"LITTÉRATURE","emoji":"📚","question":"Quel écrivain camerounais a écrit « Une vie de boy » ?","options":["Mongo Beti","Ferdinand Oyono","Calixthe Beyala","Francis Bebey"],"answer":1,"explanation":"Ferdinand Oyono a publié ce roman majeur de la littérature africaine en 1956."},{"category":"MUSIQUE","emoji":"🎹","question":"Combien de notes principales compte la gamme musicale occidentale ?","options":["5","6","7","8"],"answer":2,"explanation":"Les sept notes sont do, ré, mi, fa, sol, la et si."},{"category":"MUSIQUE","emoji":"🎸","question":"Combien de cordes possède une guitare classique standard ?","options":["4","5","6","8"],"answer":2,"explanation":"Une guitare classique standard possède six cordes."},{"category":"MUSIQUE","emoji":"🇨🇲","question":"Quel genre musical urbain est étroitement associé à la scène camerounaise de Douala et Yaoundé ?","options":["Samba","Makossa","Fado","Tango"],"answer":1,"explanation":"Le makossa est l’un des styles musicaux emblématiques du Cameroun."},{"category":"ART & CULTURE","emoji":"🏛️","question":"Dans quelle ville se trouve le musée du Louvre ?","options":["Londres","Rome","Paris","Bruxelles"],"answer":2,"explanation":"Le Louvre, ancien palais royal, est le plus grand musée d’art de Paris."},{"category":"ART & CULTURE","emoji":"🎬","question":"Quelle récompense cinématographique est décernée chaque année à Hollywood ?","options":["La Palme d’or","Les Oscars","Les César","Le Lion d’or"],"answer":1,"explanation":"Les Oscars sont remis à Los Angeles par l’Academy of Motion Picture Arts and Sciences."},{"category":"LITTÉRATURE","emoji":"⚡","question":"Qui a créé la série de romans « Harry Potter » ?","options":["Suzanne Collins","J. K. Rowling","Roald Dahl","C. S. Lewis"],"answer":1,"explanation":"L’autrice britannique J. K. Rowling a publié le premier tome en 1997."},{"category":"ANIMAUX","emoji":"🦒","question":"Quel est l’animal terrestre le plus grand en hauteur ?","options":["L’éléphant","La girafe","L’autruche","Le chameau"],"answer":1,"explanation":"Grâce à son long cou, la girafe peut dépasser 5,5 mètres de hauteur."},{"category":"ANIMAUX","emoji":"🐝","question":"Combien de pattes possède un insecte adulte ?","options":["4","6","8","10"],"answer":1,"explanation":"Tous les insectes ont six pattes ; les araignées (8 pattes) sont des arachnides."},{"category":"ANIMAUX","emoji":"🦅","question":"Quel est l’oiseau le plus rapide en piqué ?","options":["L’aigle royal","Le faucon pèlerin","Le martinet","Le corbeau"],"answer":1,"explanation":"Le faucon pèlerin peut dépasser 300 km/h en piqué."},{"category":"ANIMAUX","emoji":"🐙","question":"Combien de bras (tentacules) possède une pieuvre ?","options":["6","8","10","12"],"answer":1,"explanation":"La pieuvre est un octopode et possède donc huit bras."},{"category":"ANIMAUX","emoji":"🐪","question":"Que stocke principalement la bosse du dromadaire ?","options":["De l’eau","De la graisse","De l’air","Du sable"],"answer":1,"explanation":"La bosse stocke de la graisse qui sert de réserve énergétique."},{"category":"NATURE","emoji":"🌋","question":"Comment appelle-t-on la roche en fusion située sous la surface terrestre ?","options":["Lave","Magma","Granit","Basalte"],"answer":1,"explanation":"On parle de magma sous terre et de lave lorsqu’il jaillit à la surface."}];
+
+// Sector themes shift smoothly across the 10 levels
+const SECTORS=[
+  {name:"NEON ARENA",accent:"#9b76ff",glow:"#8067ff55",bg1:"#172153",bg2:"#211344",grid:"rgba(128,118,255,.36)"},
+  {name:"CYAN GRID",accent:"#4fe8da",glow:"#4fe8da55",bg1:"#0e2d4a",bg2:"#131c42",grid:"rgba(79,232,218,.34)"},
+  {name:"PLASMA CORE",accent:"#ff6ca8",glow:"#ff6ca855",bg1:"#371747",bg2:"#1a1238",grid:"rgba(255,108,168,.33)"},
+  {name:"SOLAR FLARE",accent:"#ffb347",glow:"#ffb34755",bg1:"#3c2419",bg2:"#201438",grid:"rgba(255,179,71,.32)"},
+  {name:"EMERALD NEXUS",accent:"#43e6a3",glow:"#43e6a355",bg1:"#0f3834",bg2:"#101b38",grid:"rgba(67,230,163,.33)"},
+  {name:"HYPER VIOLET",accent:"#c084fc",glow:"#c084fc55",bg1:"#2c1854",bg2:"#161036",grid:"rgba(192,132,252,.35)"},
+  {name:"COSMIC BLUE",accent:"#60a5fa",glow:"#60a5fa55",bg1:"#122756",bg2:"#18133d",grid:"rgba(96,165,250,.35)"},
+  {name:"CRIMSON RUSH",accent:"#ff5c7c",glow:"#ff5c7c55",bg1:"#43142e",bg2:"#1a1132",grid:"rgba(255,92,124,.34)"},
+  {name:"AURORA PEAK",accent:"#38f9d7",glow:"#38f9d755",bg1:"#11354a",bg2:"#241645",grid:"rgba(56,249,215,.36)"},
+  {name:"OMEGA SUMMIT",accent:"#ffe066",glow:"#ffe06655",bg1:"#3a2d14",bg2:"#241446",grid:"rgba(255,224,102,.38)"}
+];
+
+const $=id=>document.getElementById(id);
+const ROUND_SIZE=100;
+const TIME_LIMIT=18;
+
+let deck=[];
+let pos=0,score=0,displayScore=0,lives=5,combo=0,bestCombo=0,record=0;
+let timeLeft=TIME_LIMIT,lastWholeSec=TIME_LIMIT,locked=true,selected=0,paused=false,ended=false;
+let timerRaf=null,lastTickMs=0,scoreRaf=null;
+let hoveredPortal=-1,flashPortal=-1,flashPortalColor='#59f1df',flashPortalTime=0;
+let robotMood='idle',robotMoodTime=0;
+let gameCount=0,freshCount=0;
+let confirmResumePause=false;
+
+// Persistent storage safely wrapped
+function lsGet(k,fallback){try{const v=localStorage.getItem(k);return v===null?fallback:v;}catch(e){return fallback;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+record=Number(lsGet('quizrush-record','0'))||0;
+gameCount=Number(lsGet('quizrush-games','0'))||0;
+let soundEnabled=lsGet('quizrush-sound','1')!=='0';
+let musicEnabled=lsGet('quizrush-music','1')!=='0';
+$('record').textContent=String(record).padStart(5,'0');
+
+// ---------- WEB AUDIO SYNTH ENGINE (SFX + BGM) ----------
+let sharedAudioCtx=null;
+let iosAudioUnlocked=false;
+function getAudioCtx(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    if(!sharedAudioCtx)sharedAudioCtx=new AC();
+    if(sharedAudioCtx.state==='suspended'){
+      const p=sharedAudioCtx.resume();
+      if(p&&typeof p.catch==='function')p.catch(()=>{});
+    }
+    if(!iosAudioUnlocked&&sharedAudioCtx){
+      const buf=sharedAudioCtx.createBuffer(1,1,22050);
+      const src=sharedAudioCtx.createBufferSource();
+      src.buffer=buf;
+      src.connect(sharedAudioCtx.destination);
+      if(src.start)src.start(0);
+      iosAudioUnlocked=true;
+    }
+    return sharedAudioCtx;
+  }catch(e){return null;}
+}
+['touchstart','touchend','pointerdown','click'].forEach(ev=>{
+  window.addEventListener(ev,()=>{
+    if(soundEnabled||musicEnabled)getAudioCtx();
+  },{passive:true});
+});
+
+const SFX=(()=>{
+  function ensure(){
+    if(!soundEnabled)return null;
+    return getAudioCtx();
+  }
+  function tone({freq=440,endFreq=null,type='sine',dur=0.14,vol=0.09,delay=0,attack=0.01}){
+    const c=ensure();if(!c)return;
+    const t=c.currentTime+delay;
+    const osc=c.createOscillator();
+    const gain=c.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,t);
+    if(endFreq!==null)osc.frequency.exponentialRampToValueAtTime(Math.max(30,endFreq),t+dur);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.linearRampToValueAtTime(vol,t+attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain);gain.connect(c.destination);
+    osc.start(t);osc.stop(t+dur+0.02);
+  }
+  return{
+    unlock:()=>ensure(),
+    click:()=>tone({freq:620,endFreq:740,type:'triangle',dur:0.055,vol:0.045}),
+    hover:()=>tone({freq:520,type:'sine',dur:0.035,vol:0.018}),
+    start:()=>{
+      [330,440,554.37,659.25,880].forEach((f,i)=>tone({freq:f,type:'triangle',dur:0.18,vol:0.08,delay:i*0.06}));
+    },
+    correct:(streak=1)=>{
+      const boost=Math.min(streak,10)*22;
+      tone({freq:523.25+boost,type:'triangle',dur:0.13,vol:0.095,delay:0});
+      tone({freq:659.25+boost,type:'triangle',dur:0.16,vol:0.095,delay:0.065});
+      tone({freq:783.99+boost,type:'sine',dur:0.24,vol:0.085,delay:0.125});
+    },
+    comboMilestone:()=>{
+      [784,987.77,1174.66,1567.98].forEach((f,i)=>tone({freq:f,type:'sine',dur:0.28,vol:0.07,delay:0.14+i*0.05}));
+    },
+    wrong:()=>{
+      tone({freq:240,endFreq:140,type:'sawtooth',dur:0.22,vol:0.065,delay:0});
+      tone({freq:170,endFreq:95,type:'triangle',dur:0.28,vol:0.08,delay:0.09});
+    },
+    timeout:()=>{
+      tone({freq:392,endFreq:300,type:'square',dur:0.15,vol:0.045,delay:0});
+      tone({freq:293.66,endFreq:160,type:'sawtooth',dur:0.26,vol:0.055,delay:0.16});
+    },
+    tick:(urgent=false)=>{
+      tone({freq:urgent?920:640,endFreq:urgent?760:580,type:'sine',dur:0.045,vol:urgent?0.055:0.025});
+    },
+    pause:(isPaused)=>{
+      if(isPaused){tone({freq:520,type:'sine',dur:0.09,vol:0.055});tone({freq:390,type:'sine',dur:0.11,vol:0.05,delay:0.07});}
+      else{tone({freq:390,type:'sine',dur:0.08,vol:0.05});tone({freq:580,type:'sine',dur:0.11,vol:0.055,delay:0.07});}
+    },
+    levelUp:()=>{
+      [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone({freq:f,type:'triangle',dur:0.26,vol:0.09,delay:i*0.075}));
+      tone({freq:1567.98,type:'sine',dur:0.42,vol:0.065,delay:0.36});
+    },
+    victory:()=>{
+      const notes=[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5,1567.98];
+      const delays=[0,0.1,0.2,0.32,0.48,0.58,0.72,0.86];
+      notes.forEach((f,i)=>tone({freq:f,type:i%2===0?'triangle':'sine',dur:0.34,vol:0.09,delay:delays[i]}));
+    },
+    gameOver:()=>{
+      [392,349.23,311.13,261.63].forEach((f,i)=>tone({freq:f,endFreq:f*0.92,type:'triangle',dur:0.26,vol:0.08,delay:i*0.14}));
+    }
+  };
+})();
+
+const BGM=(()=>{
+  let timerId=null,masterGain=null,step=0,playing=false,ducked=false;
+  // Chill neon synthwave progression (Am - F - C - G) in Hz
+  const BASS=[110,110,110,110,87.31,87.31,87.31,87.31,130.81,130.81,130.81,130.81,98,98,98,98];
+  const ARP=[
+    220,261.63,329.63,392,329.63,261.63,220,329.63,
+    174.61,220,261.63,349.23,261.63,220,174.61,261.63,
+    261.63,329.63,392,523.25,392,329.63,261.63,392,
+    196,246.94,293.66,392,293.66,246.94,196,293.66
+  ];
+  function ensureMaster(){
+    const c=getAudioCtx();
+    if(!c)return null;
+    if(!masterGain){
+      masterGain=c.createGain();
+      masterGain.gain.value=0.0001;
+      masterGain.connect(c.destination);
+    }
+    return c;
+  }
+  function setGain(target,fade=0.25){
+    const c=ensureMaster();
+    if(!c||!masterGain)return;
+    const t=c.currentTime;
+    masterGain.gain.cancelScheduledValues(t);
+    masterGain.gain.setValueAtTime(Math.max(0.0001,masterGain.gain.value),t);
+    masterGain.gain.exponentialRampToValueAtTime(Math.max(0.0001,target),t+fade);
+  }
+  function playNote(c,freq,type,dur,vol,filterFreq=1400){
+    const t=c.currentTime;
+    const osc=c.createOscillator();
+    const flt=c.createBiquadFilter();
+    const g=c.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,t);
+    flt.type='lowpass';
+    flt.frequency.setValueAtTime(filterFreq,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(vol,t+0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(flt);flt.connect(g);g.connect(masterGain);
+    osc.start(t);osc.stop(t+dur+0.03);
+  }
+  function playKick(c,vol){
+    const t=c.currentTime;
+    const osc=c.createOscillator();
+    const g=c.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(118,t);
+    osc.frequency.exponentialRampToValueAtTime(40,t+0.12);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    osc.connect(g);g.connect(masterGain);
+    osc.start(t);osc.stop(t+0.18);
+  }
+  function playHat(c,vol){
+    const len=Math.floor(c.sampleRate*0.035);
+    const buf=c.createBuffer(1,len,c.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource();
+    src.buffer=buf;
+    const flt=c.createBiquadFilter();
+    flt.type='highpass';flt.frequency.value=6500;
+    const g=c.createGain();g.gain.value=vol;
+    src.connect(flt);flt.connect(g);g.connect(masterGain);
+    src.start(c.currentTime);
+  }
+  function scheduleNext(){
+    if(!playing||!musicEnabled){timerId=null;return;}
+    const c=ensureMaster();
+    if(!c){timerId=null;return;}
+    const urgent=!locked&&!paused&&!ended&&timeLeft<=6;
+    const hot=combo>=5;
+    const stepMs=urgent?195:(hot?225:250);
+    if(!paused){
+      const bFreq=BASS[Math.floor(step/2)%BASS.length];
+      const aFreq=ARP[step%ARP.length];
+      if(step%2===0)playNote(c,bFreq,'sawtooth',stepMs/1000*1.7,0.16,hot?520:380);
+      playNote(c,aFreq,'triangle',stepMs/1000*1.35,hot?0.095:0.075,hot?2200:1550);
+      if(step%4===0)playKick(c,urgent?0.24:0.18);
+      if(step%2===1)playHat(c,urgent?0.06:0.035);
+      // Soft high shimmer on high combos
+      if(hot&&step%8===0)playNote(c,aFreq*2,'sine',0.42,0.045,3200);
+      step=(step+1)%32;
+    }
+    timerId=setTimeout(scheduleNext,stepMs);
+  }
+  return{
+    start(){
+      if(!musicEnabled)return;
+      const c=ensureMaster();if(!c)return;
+      ducked=false;
+      setGain(0.18,0.35);
+      if(!playing){playing=true;scheduleNext();}
+    },
+    duck(isDuck){
+      if(!playing||!musicEnabled)return;
+      ducked=isDuck;
+      setGain(isDuck?0.06:0.18,0.3);
+    },
+    stop(){
+      playing=false;
+      if(timerId){clearTimeout(timerId);timerId=null;}
+      if(masterGain)setGain(0.0001,0.2);
+    }
+  };
+})();
+
+function updateMusicBtn(){
+  const btn=$('musicToggle');
+  btn.classList.toggle('muted',!musicEnabled);
+  btn.innerHTML=musicEnabled
+    ?'<span class="music-dot"></span><span>MUSIQUE</span>'
+    :'<span class="music-dot"></span><span>MUET</span>';
+}
+updateMusicBtn();
+$('musicToggle').addEventListener('click',()=>{
+  musicEnabled=!musicEnabled;
+  lsSet('quizrush-music',musicEnabled?'1':'0');
+  updateMusicBtn();
+  if(musicEnabled){SFX.unlock();BGM.start();if(paused||ended)BGM.duck(true);}
+  else BGM.stop();
+});
+
+function updateSoundBtn(){
+  const btn=$('soundToggle');
+  btn.textContent=soundEnabled?'🔊 SON':'🔇 MUET';
+  btn.classList.toggle('muted',!soundEnabled);
+}
+updateSoundBtn();
+$('soundToggle').addEventListener('click',()=>{
+  soundEnabled=!soundEnabled;
+  lsSet('quizrush-sound',soundEnabled?'1':'0');
+  updateSoundBtn();
+  if(soundEnabled)SFX.click();
+});
+
+// ---------- SMART QUESTION DIVERSIFICATION ----------
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function loadRecentIds(){
+  try{
+    const raw=lsGet('quizrush-recent','[]');
+    const parsed=JSON.parse(raw);
+    return Array.isArray(parsed)?parsed:[];
+  }catch(e){return[];}
+}
+
+function saveRecentIds(ids){
+  lsSet('quizrush-recent',JSON.stringify(ids.slice(-100)));
+}
+
+function buildDiversifiedDeck(){
+  const recentSet=new Set(loadRecentIds());
+  const indexed=BANK.map((q,id)=>({...q,id}));
+  // Split into unseen (not in last run) and seen
+  const unseen=shuffle(indexed.filter(q=>!recentSet.has(q.id)));
+  const seen=shuffle(indexed.filter(q=>recentSet.has(q.id)));
+  freshCount=Math.min(ROUND_SIZE,unseen.length);
+  const picked=[...unseen,...seen].slice(0,ROUND_SIZE);
+
+  // Spread categories to avoid consecutive identical categories
+  const arranged=[];
+  const pool=shuffle(picked);
+  while(pool.length){
+    const lastCat=arranged.length?arranged[arranged.length-1].category:null;
+    const prevCat=arranged.length>1?arranged[arranged.length-2].category:null;
+    let idx=pool.findIndex(q=>q.category!==lastCat&&q.category!==prevCat);
+    if(idx<0)idx=pool.findIndex(q=>q.category!==lastCat);
+    if(idx<0)idx=0;
+    arranged.push(pool.splice(idx,1)[0]);
+  }
+
+  // Save this run's question IDs so the NEXT restart prioritizes the other 100!
+  saveRecentIds(arranged.map(q=>q.id));
+
+  // Shuffle answer options (A/B/C/D) for every question
+  return arranged.map(q=>{
+    const pairs=q.options.map((text,i)=>({text,correct:i===q.answer}));
+    const sp=shuffle(pairs);
+    return{
+      id:q.id,
+      category:q.category,
+      emoji:q.emoji,
+      question:q.question,
+      options:sp.map(p=>p.text),
+      answer:sp.findIndex(p=>p.correct),
+      explanation:q.explanation
+    };
+  });
+}
+
+// Update intro pool indicator
+(function initPoolInfo(){
+  const recent=loadRecentIds();
+  const unseen=Math.max(0,BANK.length-recent.length);
+  $('poolInfo').textContent=recent.length>0
+    ?`🔀 ${unseen} questions inédites prioritaires sur ${BANK.length}`
+    :`🔀 ${BANK.length} questions · Ordre & réponses mélangés à chaque partie`;
+})();
+
+// ---------- UI JUICE HELPERS ----------
+function showToast(text){
+  const old=document.querySelector('.toast');
+  if(old)old.remove();
+  const el=document.createElement('div');
+  el.className='toast';
+  el.textContent=text;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1950);
+}
+
+function floatText(text,color='#59f1df',anchorEl=null,offsetY=0){
+  const layer=$('floatLayer');
+  const el=document.createElement('div');
+  el.className='float-pop';
+  el.textContent=text;
+  el.style.color=color;
+  let x=window.innerWidth/2,y=window.innerHeight*0.42;
+  if(anchorEl){
+    const r=anchorEl.getBoundingClientRect();
+    x=r.left+r.width/2;
+    y=r.top+r.height/2+offsetY;
+  }
+  el.style.left=x+'px';
+  el.style.top=y+'px';
+  layer.appendChild(el);
+  setTimeout(()=>el.remove(),1100);
+}
+
+function triggerRipple(btn,e){
+  const r=btn.getBoundingClientRect();
+  const sp=document.createElement('span');
+  sp.className='ripple';
+  const size=Math.max(r.width,r.height);
+  sp.style.width=sp.style.height=size+'px';
+  const cx=e&&e.clientX?e.clientX-r.left:r.width/2;
+  const cy=e&&e.clientY?e.clientY-r.top:r.height/2;
+  sp.style.left=(cx-size/2)+'px';
+  sp.style.top=(cy-size/2)+'px';
+  btn.appendChild(sp);
+  setTimeout(()=>sp.remove(),580);
+}
+
+function pulseStat(id,cls='pop'){
+  const el=$(id);
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls),520);
+}
+
+function animateScoreTo(target){
+  if(scoreRaf)cancelAnimationFrame(scoreRaf);
+  const startVal=displayScore;
+  const diff=target-startVal;
+  if(diff===0)return;
+  const t0=performance.now(),dur=460;
+  function step(now){
+    const p=Math.min(1,(now-t0)/dur);
+    const eased=1-Math.pow(1-p,3);
+    displayScore=Math.round(startVal+diff*eased);
+    $('score').textContent=String(displayScore).padStart(5,'0');
+    if(p<1)scoreRaf=requestAnimationFrame(step);
+    else{displayScore=target;scoreRaf=null;}
+  }
+  scoreRaf=requestAnimationFrame(step);
+}
+
+function applySectorTheme(levelIndex){
+  const s=SECTORS[Math.max(0,Math.min(9,levelIndex))];
+  document.documentElement.style.setProperty('--accent',s.accent);
+  document.documentElement.style.setProperty('--accent-glow',s.glow);
+  $('sectorLabel').textContent=`SECTEUR ${String(levelIndex+1).padStart(2,'0')} · ${s.name}`;
+}
+
+function updateStages(){
+  const completed=Math.min(10,Math.floor(pos/10));
+  [...$('levelStages').children].forEach((el,i)=>{
+    el.classList.toggle('done',i<completed);
+    el.classList.toggle('current',i===Math.min(9,Math.floor(pos/10))&&completed<10);
+  });
+}
+
+function hud(){
+  animateScoreTo(score);
+  $('lives').textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,5-lives));
+  $('combo').textContent='×'+combo;
+  $('statCombo').classList.toggle('combo-hot',combo>=3);
+  $('progressText').textContent=`QUESTION ${Math.min(pos+1,ROUND_SIZE)} / ${ROUND_SIZE}`;
+  const lvl=Math.min(10,Math.floor(pos/10)+1);
+  $('levelText').textContent=`NIVEAU ${lvl} / 10`;
+  $('progress').style.width=(pos/ROUND_SIZE*100)+'%';
+  applySectorTheme(lvl-1);
+  updateStages();
+}
+
+// ---------- GAME FLOW ----------
+function stopTimerLoop(){
+  if(timerRaf){cancelAnimationFrame(timerRaf);timerRaf=null;}
+}
+
+function startTimerLoop(){
+  stopTimerLoop();
+  lastTickMs=performance.now();
+  function loop(now){
+    if(locked||paused||ended){timerRaf=null;return;}
+    const dt=(now-lastTickMs)/1000;
+    lastTickMs=now;
+    timeLeft=Math.max(0,timeLeft-dt);
+    const pct=(timeLeft/TIME_LIMIT)*100;
+    $('timerBar').style.width=pct+'%';
+    const whole=Math.ceil(timeLeft);
+    const isUrgent=timeLeft<=6;
+    $('timerWrap').classList.toggle('urgent',isUrgent);
+    $('timerText').classList.toggle('urgent',isUrgent);
+    if(whole!==lastWholeSec){
+      lastWholeSec=whole;
+      $('timerText').textContent=`⏱ ${whole} seconde${whole>1?'s':''}`;
+      if(whole>0&&whole<=5)SFX.tick(true);
+    }
+    if(timeLeft<=0){choose(-1);return;}
+    timerRaf=requestAnimationFrame(loop);
+  }
+  timerRaf=requestAnimationFrame(loop);
+}
+
+function start(){
+  SFX.unlock();
+  SFX.start();
+  BGM.start();
+  stopTimerLoop();
+  deck=buildDiversifiedDeck();
+  gameCount++;
+  lsSet('quizrush-games',String(gameCount));
+  pos=0;score=0;displayScore=0;lives=5;combo=0;bestCombo=0;
+  locked=true;paused=false;ended=false;timeLeft=TIME_LIMIT;lastWholeSec=TIME_LIMIT;
+  hoveredPortal=-1;flashPortal=-1;robotMood='idle';
+  $('score').textContent='00000';
+  $('overlay').classList.add('hidden');
+  $('feedback').classList.add('hidden');
+  $('freshBadge').textContent=gameCount===1
+    ?`PARTIE #${gameCount} · ${BANK.length} Q`
+    :`${freshCount} INÉDITES · #${gameCount}`;
+  if(gameCount>1)showToast(`🔀 Nouvelle sélection : ${freshCount} questions inédites & réponses mélangées !`);
+  else showToast(`🚀 Bonne chance ! 100 questions piochées sur ${BANK.length}`);
+  hud();
+  render();
+}
+
+function render(){
+  if(pos>=deck.length){finish(true);return;}
+  locked=false;paused=false;selected=0;timeLeft=TIME_LIMIT;lastWholeSec=TIME_LIMIT;
+  hoveredPortal=-1;flashPortal=-1;
+  const q=deck[pos];
+  hud();
+
+  // Animate question card re-entry
+  const card=$('questionCard');
+  card.classList.remove('enter','flash-good','flash-bad');
+  void card.offsetWidth;
+  card.classList.add('enter');
+
+  $('category').textContent=q.category;
+  $('emoji').textContent=q.emoji;
+  $('qnum').textContent=String(pos+1).padStart(2,'0')+' / '+ROUND_SIZE;
+  $('question').textContent=q.question;
+  $('timerText').textContent=`⏱ ${TIME_LIMIT} secondes`;
+  $('timerText').classList.remove('urgent');
+  $('timerWrap').classList.remove('urgent');
+  $('timerBar').style.width='100%';
+  $('feedback').classList.add('hidden');
+  $('next').classList.add('hidden');
+  $('pause').disabled=false;
+  $('pause').textContent='Ⅱ PAUSE';
+  $('arenaBottom').textContent='CHOISIS LE BON PORTAIL · ENCHAÎNE LES COMBOS · MONTE DE NIVEAU';
+
+  const area=$('answers');
+  area.innerHTML='';
+  q.options.forEach((a,i)=>{
+    const b=document.createElement('button');
+    b.className='answer stagger';
+    b.style.animationDelay=(i*48)+'ms';
+    b.type='button';
+    const key=document.createElement('span');key.className='key';key.textContent='ABCD'[i];
+    const label=document.createElement('span');label.textContent=a;
+    b.append(key,label);
+    b.addEventListener('pointerenter',e=>{
+      if(e.pointerType==='touch')return;
+      if(!locked&&!paused&&!ended){hoveredPortal=i;SFX.hover();}
+    });
+    b.addEventListener('pointerleave',()=>{if(hoveredPortal===i)hoveredPortal=-1;});
+    b.addEventListener('click',e=>{triggerRipple(b,e);choose(i);});
+    area.appendChild(b);
+  });
+  startTimerLoop();
+}
+
+function choose(i){
+  if(locked||paused||ended)return;
+  locked=true;
+  stopTimerLoop();
+  const q=deck[pos],ok=i===q.answer;
+  hoveredPortal=-1;
+  flashPortal=ok?q.answer:(i>=0?i:q.answer);
+  flashPortalColor=ok?'#43e6a3':'#ff5c8d';
+  flashPortalTime=performance.now();
+
+  [...$('answers').children].forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.answer)b.classList.add('correct');
+    if(j===i&&!ok)b.classList.add('wrong');
+  });
+
+  let msg;
+  const arenaEl=$('arena');
+  const cardEl=$('questionCard');
+  if(ok){
+    const secBonus=Math.ceil(timeLeft)*5;
+    const comboBonus=Math.min(combo,10)*10;
+    const points=100+secBonus+comboBonus;
+    score+=points;
+    combo++;
+    if(combo>bestCombo)bestCombo=combo;
+    msg=`✅ PORTAIL VALIDÉ ! +${points} pts (100 + ${secBonus} vitesse${comboBonus?` + ${comboBonus} combo`:''}). ${q.explanation}`;
+    $('feedback').className='feedback';
+    arenaEl.classList.remove('pulse-good','pulse-bad');void arenaEl.offsetWidth;arenaEl.classList.add('pulse-good');
+    cardEl.classList.add('flash-good');
+    setTimeout(()=>arenaEl.classList.remove('pulse-good'),550);
+    pulseStat('statScore','pop');
+    if(combo>=2)pulseStat('statCombo','pop');
+    floatText(`+${points}`,'#43e6a3',cardEl,-20);
+    if(combo===3||combo===5||combo===10||combo===15||combo===20){
+      SFX.correct(combo);
+      SFX.comboMilestone();
+      showToast(`🔥 COMBO ×${combo} ! Tu es inarrêtable !`);
+      floatText(`COMBO ×${combo} !`,'#ffe066',arenaEl,0);
+      if(combo>=5)launchConfetti(65);
+    }else{
+      SFX.correct(combo);
+    }
+    spawnArenaBurst(i,true,combo>=5?48:28);
+    robotMood='win';robotMoodTime=performance.now();
+    $('arenaBottom').textContent=`PORTAIL VALIDÉ ! +${points} POINTS · COMBO ×${combo}`;
+  }else{
+    lives--;
+    combo=0;
+    msg=`❌ PORTAIL REFUSÉ ! ${i<0?'Temps écoulé.':`Tu as choisi « ${q.options[i]} ».`} Bonne réponse : « ${q.options[q.answer]} ». ${q.explanation}`;
+    $('feedback').className='feedback bad';
+    arenaEl.classList.remove('pulse-good','pulse-bad');void arenaEl.offsetWidth;arenaEl.classList.add('pulse-bad');
+    cardEl.classList.add('flash-bad');
+    const w=$('wrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');
+    setTimeout(()=>{arenaEl.classList.remove('pulse-bad');w.classList.remove('shake');},550);
+    pulseStat('statLives','life-lost');
+    floatText(i<0?'TEMPS ÉCOULÉ !':'−1 VIE','#ff6ca8',cardEl,-20);
+    if(i<0)SFX.timeout();else SFX.wrong();
+    spawnArenaBurst(i>=0?i:q.answer,false,30);
+    robotMood='hurt';robotMoodTime=performance.now();
+    $('arenaBottom').textContent='PORTAIL VERROUILLÉ · PROTÈGE TES VIES';
+  }
+
+  hud();
+  $('progress').style.width=((pos+1)/ROUND_SIZE*100)+'%';
+  $('feedback').textContent=msg;
+  $('feedback').classList.remove('hidden');
+
+  if(lives<=0)$('next').textContent='VOIR LE RÉSULTAT →';
+  else if((pos+1)%10===0)$('next').textContent=(pos===ROUND_SIZE-1?'🏆 RÉCLAMER LA VICTOIRE':'🏁 TERMINER LE NIVEAU');
+  else $('next').textContent='QUESTION SUIVANTE →';
+  $('next').classList.remove('hidden');
+  $('pause').disabled=true;
+}
+
+function launchConfetti(amount=190){
+  const canvas=$('confettiCanvas'),ctx=canvas.getContext('2d');
+  const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  canvas.style.display='block';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const colors=['#ffe066','#ff6ca8','#59f1df','#a78bfa','#ffffff','#ff9f43','#7cff8a'];
+  const pieces=Array.from({length:amount},()=>({
+    x:Math.random()*w,y:-20-Math.random()*h*.45,vx:(Math.random()-.5)*5.5,vy:2.2+Math.random()*5.2,
+    size:4+Math.random()*7.5,rot:Math.random()*Math.PI,spin:(Math.random()-.5)*.24,
+    color:colors[Math.floor(Math.random()*colors.length)],shape:Math.random()>.35
+  }));
+  const begun=performance.now(),duration=4000;
+  function frame(now){
+    ctx.clearRect(0,0,w,h);
+    const fade=now-begun>duration-700?Math.max(0,(duration-(now-begun))/700):1;
+    pieces.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.rot+=p.spin;p.vx*=.997;
+      if(p.y<h+25){
+        ctx.save();ctx.globalAlpha=fade;ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;
+        if(p.shape)ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.65);
+        else{ctx.beginPath();ctx.arc(0,0,p.size*.45,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      }
+    });
+    if(now-begun<duration)requestAnimationFrame(frame);
+    else{ctx.clearRect(0,0,w,h);canvas.style.display='none';}
+  }
+  requestAnimationFrame(frame);
+}
+
+function fillModal({icon,brand,title,paragraph,buttonText,onClick,stars=false,secondaryText=null,secondaryClick=null,danger=false}){
+  const modal=$('modal');modal.innerHTML='';
+  const art=document.createElement('div');art.className='modalart';art.textContent=icon;
+  const label=document.createElement('div');label.className='brand';label.textContent=brand;
+  const h=document.createElement('h1');h.innerHTML=title;
+  const p=document.createElement('p');p.textContent=paragraph;
+  modal.append(art,label,h);
+  if(stars){const s=document.createElement('div');s.className='level-stars';s.textContent='✨ 🎉 ✨';modal.append(s);}
+  modal.append(p);
+  if(secondaryText){
+    const row=document.createElement('div');row.className='modal-actions';
+    const b2=document.createElement('button');b2.className='btn secondary';b2.type='button';b2.textContent=secondaryText;b2.addEventListener('click',secondaryClick);
+    const b1=document.createElement('button');b1.className=danger?'btn danger':'btn';b1.type='button';b1.textContent=buttonText;b1.addEventListener('click',onClick);
+    row.append(b2,b1);modal.append(row);
+  }else{
+    const btn=document.createElement('button');btn.className='btn';btn.type='button';btn.textContent=buttonText;btn.addEventListener('click',onClick);modal.append(btn);
+  }
+}
+
+function levelComplete(){
+  locked=true;paused=false;stopTimerLoop();
+  const passed=pos/10;
+  $('progressText').textContent=`NIVEAU ${passed} VALIDÉ · ${pos} / ${ROUND_SIZE}`;
+  $('levelText').textContent=`NIVEAU ${passed} TERMINÉ`;
+  $('progress').style.width=(pos/ROUND_SIZE*100)+'%';
+  updateStages();
+  BGM.duck(true);
+  SFX.levelUp();
+  launchConfetti(220);
+  spawnArenaBurst(-1,true,55);
+  $('overlay').classList.remove('hidden');
+  fillModal({
+    icon:'🎉',brand:'LEVEL CLEAR · ARCADE BONUS',
+    title:`NIVEAU ${passed}<br><span style="color:#ab91ff">TERMINÉ !</span>`,
+    paragraph:`Bravo ! Tu as franchi ${passed*10} questions. Score actuel : ${score} pts. Vies restantes : ${lives}. Meilleur combo : ×${bestCombo}. Le secteur ${passed+1} (${SECTORS[passed].name}) est débloqué.`,
+    buttonText:`🚀 ACCÉDER AU NIVEAU ${passed+1}`,
+    onClick:()=>{SFX.click();BGM.duck(false);$('overlay').classList.add('hidden');render();},
+    stars:true
+  });
+}
+
+function finish(win){
+  ended=true;locked=true;stopTimerLoop();
+  if(score>record){
+    record=score;
+    lsSet('quizrush-record',String(record));
+  }
+  $('record').textContent=String(record).padStart(5,'0');
+  $('progress').style.width=(win?100:Math.min(100,pos+1))+'%';
+  BGM.duck(true);
+  if(win){
+    SFX.victory();
+    $('progressText').textContent='100 QUESTIONS / 100';
+    $('levelText').textContent='10 NIVEAUX TERMINÉS';
+    $('levelStages').querySelectorAll('.stage').forEach(el=>el.classList.add('done'));
+    launchConfetti(360);
+    spawnArenaBurst(-1,true,70);
+  }else{
+    SFX.gameOver();
+  }
+  $('overlay').classList.remove('hidden');
+  const done=win?ROUND_SIZE:Math.min(ROUND_SIZE,pos+1);
+  fillModal({
+    icon:win?'🏆':'💥',
+    brand:win?'QUIZ RUSH 100 · MISSION ACCOMPLIE':'QUIZ RUSH 100 · FIN DE PARTIE',
+    title:win?'TU AS <span style="color:#ffe078">GAGNÉ !</span><br><span style="color:#ab91ff">CHAMPION !</span>':'GAME OVER',
+    paragraph:(win?'INCROYABLE ! Tu as terminé les 10 niveaux et les 100 questions ! ':'Partie terminée. ')+`Score : ${score} pts · Questions : ${done}/${ROUND_SIZE} · Meilleur combo : ×${bestCombo} · Record : ${record} pts.`,
+    buttonText:'↻ NOUVELLE PARTIE (QUESTIONS DIFFÉRENTES)',
+    onClick:start,
+    stars:win
+  });
+  const shareBtn=document.createElement('button');
+  shareBtn.className='btn whatsapp';
+  shareBtn.type='button';
+  shareBtn.textContent='📲 PARTAGER MON SCORE SUR WHATSAPP';
+  shareBtn.addEventListener('click',()=>{
+    const txt=`🎮 QUIZ RUSH 100 — J'ai fait ${score} points (${done}/100 questions, meilleur combo ×${bestCombo}) ! Qui peut battre mon score ?`;
+    const url='https://wa.me/?text='+encodeURIComponent(txt);
+    const w=window.open(url,'_blank','noopener');
+    if(!w){try{window.location.href=url;}catch(e){}}
+  });
+  $('modal').appendChild(shareBtn);
+  $('next').classList.add('hidden');
+  $('pause').disabled=true;
+}
+
+function openRestartModal(){
+  if(!deck.length||ended){start();return;}
+  confirmResumePause=!paused&&!locked;
+  if(confirmResumePause){paused=true;stopTimerLoop();}
+  SFX.click();
+  $('overlay').classList.remove('hidden');
+  fillModal({
+    icon:'🔀',
+    brand:'NOUVELLE SÉLECTION',
+    title:'RECOMMENCER<br><span style="color:#ab91ff">LA PARTIE ?</span>',
+    paragraph:'Une nouvelle série de 100 questions sera tirée (en priorisant les questions inédites) avec un nouvel ordre des réponses.',
+    buttonText:'↻ OUI, RECOMMENCER',
+    onClick:start,
+    secondaryText:'ANNULER',
+    secondaryClick:()=>{
+      SFX.click();
+      $('overlay').classList.add('hidden');
+      if(confirmResumePause&&!locked&&!ended){paused=false;startTimerLoop();}
+      confirmResumePause=false;
+    },
+    danger:true
+  });
+}
+
+function togglePause(){
+  if(locked||ended||!$('overlay').classList.contains('hidden'))return;
+  paused=!paused;
+  SFX.pause(paused);
+  BGM.duck(paused);
+  $('pause').textContent=paused?'▶ REPRENDRE':'Ⅱ PAUSE';
+  if(paused){
+    stopTimerLoop();
+    $('timerText').textContent='⏸ PARTIE EN PAUSE';
+  }else{
+    const whole=Math.ceil(timeLeft);
+    $('timerText').textContent=`⏱ ${whole} seconde${whole>1?'s':''}`;
+    startTimerLoop();
+  }
+}
+
+// ---------- EVENT LISTENERS ----------
+$('start').addEventListener('click',start);
+$('next').addEventListener('click',()=>{
+  SFX.click();
+  if(lives<=0){finish(false);return;}
+  pos++;
+  if(pos>=ROUND_SIZE){finish(true);return;}
+  if(pos%10===0){levelComplete();return;}
+  render();
+});
+$('pause').addEventListener('click',togglePause);
+$('restart').addEventListener('click',openRestartModal);
+
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='m'){$('soundToggle').click();return;}
+  if(k==='n'){$('musicToggle').click();return;}
+  if(k==='p'){togglePause();return;}
+  if(!$('overlay').classList.contains('hidden')){
+    if(k==='enter'){const btn=$('modal').querySelector('.btn:not(.secondary)');if(btn)btn.click();}
+    return;
+  }
+  if(locked){
+    if((k==='enter'||k===' ')&&!$('next').classList.contains('hidden')){
+      e.preventDefault();$('next').click();
+    }
+    return;
+  }
+  if(paused||ended)return;
+  if('1234abcd'.includes(k)){
+    const n='1234abcd'.indexOf(k);
+    const idx=n%4;
+    selected=idx;
+    choose(idx);
+  }else if(k==='enter'){
+    choose(selected);
+  }
+});
+
+// ---------- UPGRADED NEON ARENA CANVAS ----------
+const c=$('scene'),ctx=c.getContext('2d');
+let W=0,H=0,frame=0;
+const stars=Array.from({length:95},()=>({
+  x:Math.random(),y:Math.random()*.74,r:.4+Math.random()*1.6,
+  p:Math.random()*6.28,sp:.0015+Math.random()*.003
+}));
+const particles=[];
+const shooters=[];
+const shockwaves=[];
+const orbs=Array.from({length:14},()=>({
+  x:Math.random(),y:Math.random()*.68,r:2+Math.random()*4,
+  vx:(Math.random()-.5)*.0006,p:Math.random()*6.28
+}));
+
+function spawnArenaBurst(portalIdx,good,count=28){
+  const px=portalIdx>=0?W*(0.16+portalIdx*0.226):W*0.5;
+  const py=portalIdx>=0?H*0.55:H*0.45;
+  shockwaves.push({x:px,y:py,r:10,maxR:good?115:85,life:1,color:good?'#43e6a3':'#ff5c8d'});
+  const palette=good
+    ?['#43e6a3','#59f1df','#ffe066','#ffffff','#a78bfa']
+    :['#ff5c8d','#ff9068','#ff3366','#ffd1dc'];
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2;
+    const spd=1.5+Math.random()*5.8;
+    particles.push({
+      x:px,y:py,
+      vx:Math.cos(a)*spd,
+      vy:Math.sin(a)*spd-1.6,
+      r:1.8+Math.random()*3.4,
+      life:1,
+      decay:.016+Math.random()*.022,
+      color:palette[i%palette.length]
+    });
+  }
+}
+
+function resize(){
+  const r=c.getBoundingClientRect();
+  const d=Math.min(window.devicePixelRatio||1,2);
+  W=r.width;H=r.height;
+  c.width=Math.max(1,Math.round(W*d));
+  c.height=Math.max(1,Math.round(H*d));
+  ctx.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener('resize',resize);
+resize();
+
+function draw(){
+  const lvl=Math.min(9,Math.floor(pos/10));
+  const sec=SECTORS[lvl];
+  const speedBoost=1+Math.min(combo,10)*0.12;
+  frame+=.016*speedBoost;
+  const now=performance.now();
+
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,sec.bg1);
+  g.addColorStop(.62,sec.bg2);
+  g.addColorStop(1,'#070a1c');
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+
+  // Subtle horizon glow
+  const hg=ctx.createRadialGradient(W/2,H*.68,10,W/2,H*.68,W*.55);
+  hg.addColorStop(0,sec.glow);
+  hg.addColorStop(1,'transparent');
+  ctx.fillStyle=hg;
+  ctx.fillRect(0,0,W,H);
+
+  // Ambient floating neon orbs
+  orbs.forEach(o=>{
+    o.x=(o.x+o.vx+1)%1;
+    const oy=o.y*H+Math.sin(frame*1.4+o.p)*7;
+    ctx.save();
+    ctx.globalAlpha=.14+.09*Math.sin(frame*2+o.p);
+    ctx.fillStyle=sec.accent;
+    ctx.beginPath();ctx.arc(o.x*W,oy,o.r,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+
+  // Hyperspace warp lines during high combos (x5+)
+  if(combo>=5){
+    ctx.save();
+    ctx.strokeStyle=sec.accent;
+    ctx.lineWidth=1.2;
+    for(let i=0;i<14;i++){
+      const ang=(i/14)*Math.PI*2+frame*.25;
+      const dist=((frame*110+i*37)%180)+24;
+      ctx.globalAlpha=Math.max(0,(1-dist/205)*.36);
+      ctx.beginPath();
+      ctx.moveTo(W/2+Math.cos(ang)*dist,H*.5+Math.sin(ang)*dist*.55);
+      ctx.lineTo(W/2+Math.cos(ang)*(dist+26),H*.5+Math.sin(ang)*(dist+26)*.55);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Twinkling stars
+  stars.forEach(s=>{
+    const tw=.35+.55*Math.sin(frame*2.2+s.p);
+    ctx.fillStyle=`rgba(216,226,255,${tw})`;
+    ctx.beginPath();
+    ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  // Occasional shooting stars
+  if(Math.random()<(combo>=3?0.025:0.008)){
+    shooters.push({x:Math.random()*W*.7,y:Math.random()*H*.32,vx:5+Math.random()*5,vy:1.5+Math.random()*2,life:1});
+  }
+  for(let i=shooters.length-1;i>=0;i--){
+    const sh=shooters[i];
+    sh.x+=sh.vx;sh.y+=sh.vy;sh.life-=.032;
+    if(sh.life<=0){shooters.splice(i,1);continue;}
+    const sg=ctx.createLinearGradient(sh.x,sh.y,sh.x-36,sh.y-12);
+    sg.addColorStop(0,`rgba(255,255,255,${sh.life})`);
+    sg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.strokeStyle=sg;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(sh.x,sh.y);ctx.lineTo(sh.x-36,sh.y-12);ctx.stroke();
+  }
+
+  // Perspective neon grid
+  const hy=H*.68;
+  ctx.strokeStyle=sec.grid;ctx.lineWidth=1;
+  for(let i=-8;i<=8;i++){
+    ctx.beginPath();
+    ctx.moveTo(W/2+i*4,hy);
+    ctx.lineTo(W/2+i*W*.15,H);
+    ctx.stroke();
+  }
+  for(let i=0;i<8;i++){
+    const p=(i/8+frame*.22)%1;
+    const y=hy+p*p*(H-hy);
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+
+  // 4 Neon Answer Portals along the horizon
+  const labels='ABCD';
+  for(let i=0;i<4;i++){
+    const px=W*(0.16+i*0.226);
+    const py=H*0.56;
+    const isHov=hoveredPortal===i;
+    const isFlash=flashPortal===i&&(now-flashPortalTime<900);
+    const pr=isHov||isFlash?25:19;
+    const col=isFlash?flashPortalColor:(isHov?'#59f1df':sec.accent);
+    ctx.save();
+    ctx.shadowBlur=isHov||isFlash?26:12;
+    ctx.shadowColor=col;
+    ctx.strokeStyle=col;
+    ctx.globalAlpha=isHov||isFlash?.95:.42;
+    ctx.lineWidth=isHov||isFlash?3:1.8;
+    ctx.beginPath();
+    ctx.ellipse(px,py,pr*.75,pr*1.12,0,0,Math.PI*2);
+    ctx.stroke();
+    ctx.fillStyle=col;
+    ctx.globalAlpha=isHov||isFlash?.24:.08;
+    ctx.fill();
+    ctx.globalAlpha=isHov||isFlash?1:.6;
+    ctx.font='900 11px system-ui,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#f4f6ff';
+    ctx.fillText(labels[i],px,py);
+    ctx.restore();
+  }
+
+  // Player Robot with smooth target tracking, jump celebration & recoil
+  let targetX=W*.5+Math.sin(frame*.95)*W*.18;
+  if(hoveredPortal>=0)targetX=W*(0.16+hoveredPortal*0.226);
+  let yOffset=Math.sin(frame*3)*4;
+  let tilt=0;
+  if(robotMood==='win'&&now-robotMoodTime<700){
+    const t=(now-robotMoodTime)/700;
+    yOffset-=Math.sin(t*Math.PI)*24;
+  }else if(robotMood==='hurt'&&now-robotMoodTime<450){
+    const t=(now-robotMoodTime)/450;
+    tilt=Math.sin(t*Math.PI*5)*.22;
+  }else if(robotMood!=='idle'){
+    robotMood='idle';
+  }
+
+  const x=targetX;
+  const y=H*.46+yOffset;
+
+  ctx.save();
+  // Combo aura ring
+  if(combo>=3){
+    ctx.save();
+    ctx.strokeStyle=combo>=5?'#ffe066':'#59f1df';
+    ctx.globalAlpha=.35+.2*Math.sin(frame*5);
+    ctx.lineWidth=2.5;
+    ctx.beginPath();
+    ctx.arc(x,y,34+Math.sin(frame*6)*3,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.translate(x,y);
+  ctx.rotate(tilt);
+
+  // Ground shadow
+  ctx.shadowBlur=24;ctx.shadowColor=sec.accent;
+  ctx.fillStyle=sec.accent;
+  ctx.globalAlpha=.45;
+  ctx.beginPath();ctx.ellipse(0,33-yOffset*.3,24,5.5,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+
+  // Jetpack flames
+  const flameH=7+Math.sin(frame*22)*3+Math.min(combo,8);
+  ctx.fillStyle=combo>=5?'#ffe066':'#ff8ad3';
+  ctx.fillRect(-8,18,6,flameH);
+  ctx.fillRect(2,18,6,flameH);
+
+  // Body & head
+  ctx.fillStyle='#a38cff';ctx.fillRect(-12,-15,24,34);
+  ctx.fillStyle='#e2ddff';ctx.fillRect(-10,-31,20,17);
+  ctx.fillStyle='#151a40';ctx.fillRect(-7,-26,4,4);ctx.fillRect(3,-26,4,4);
+  ctx.fillStyle=combo>=5?'#ffe066':'#5df4e7';ctx.fillRect(-9,-10,6,9);ctx.fillRect(3,-10,6,9);
+  ctx.fillStyle='#cbbdff';ctx.fillRect(-17,-9,5,19);ctx.fillRect(12,-9,5,19);
+  ctx.restore();
+
+  // Expanding shockwave rings
+  for(let i=shockwaves.length-1;i>=0;i--){
+    const sw=shockwaves[i];
+    sw.r+=(sw.maxR-sw.r)*.12;
+    sw.life-=.038;
+    if(sw.life<=0){shockwaves.splice(i,1);continue;}
+    ctx.save();
+    ctx.globalAlpha=sw.life*.85;
+    ctx.strokeStyle=sw.color;
+    ctx.lineWidth=3*sw.life;
+    ctx.shadowBlur=14;ctx.shadowColor=sw.color;
+    ctx.beginPath();ctx.arc(sw.x,sw.y,sw.r,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+
+  // Burst particles
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=p.decay;
+    if(p.life<=0){particles.splice(i,1);continue;}
+    ctx.save();
+    ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.color;
+    ctx.shadowBlur=10;ctx.shadowColor=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
